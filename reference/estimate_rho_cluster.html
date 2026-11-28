@@ -76,7 +76,8 @@
 <span>  weak_kappa <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>  weak_ci_width <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  weak_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"evidence"</span>, <span class="st">"any"</span><span class="op">)</span>,</span>
-<span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"deep"</span><span class="op">)</span></span>
+<span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"deep"</span><span class="op">)</span>,</span>
+<span>  collapse_fallback <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"two_sided"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -180,6 +181,14 @@ tested only on development data, <code>validation/BENCHMARK.md</code> 1m) re-run
 cluster from the low decile of genes deep enough to expect
 <code>min_expected</code> counts at <code>floor_rho</code>, and keeps that fit only if its
 absent set is not collapsed and its rho is at most <code>max_rho</code>.</p></dd>
+
+
+<dt id="arg-collapse-fallback">collapse_fallback<a class="anchor" aria-label="anchor" href="#arg-collapse-fallback"></a></dt>
+<dd><p><code>"none"</code> (default) or <code>"two_sided"</code> (not
+adopted: it failed the Smart-seq2 guard in development,
+<code>validation/BENCHMARK.md</code> 1n, and was never judged on held-out data): a cluster
+whose one-sided absent set collapsed is re-fitted with the two-sided
+fixed point, kept only if not collapsed and at most <code>max_rho</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

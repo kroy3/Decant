@@ -2,12 +2,17 @@
 
 ## Decant (development version)
 
-- **First per-cell contamination truth in tissue: the default
-  overestimates about 2.5-fold** (BENCHMARK 1n, kidney genotype mixture,
-  development replicate). Median rho 0.157 against a truth of 0.064,
-  which itself includes non-ambient background; 11 of 12 cell types
-  borrow rho from one high-contamination cluster. Two replicates are
-  held back to judge a fix.
+- **First per-cell contamination truth in tissue: the default is far
+  off** (BENCHMARK 1n, kidney genotype mixture, development replicate).
+  On the truth’s own scale (non-mitochondrial reads) the median is 89%
+  too high, with low-mitochondria cell types below their truth; 98% of
+  scored cells are in cell types more than 25% off. 11 of 12 cell types
+  borrow rho from one cluster. Two replicates are held back to judge a
+  fix. A fix developed on that replicate,
+  `estimate_rho_cluster(collapse_fallback = "two_sided")`, brought its
+  median to the truth but raised rho on the Smart-seq2 negative control
+  (0.0017 -\> 0.0062), failing a pre-stated guard: it is opt-in, not
+  adopted, and the held-out replicates were not used.
 
 - **`estimate_rho_cluster(start = "deep")`, opt-in, not adopted**
   (pre-registered, BENCHMARK 1m). Re-runs a cluster whose absent-gene
