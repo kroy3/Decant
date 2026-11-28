@@ -89,8 +89,8 @@ were run on the same inputs.
 | Retain, Smart-seq2 control with no ambient RNA | **0.990–0.998**¹ | **0.998**² | 0.952 | 0.989 |
 
 ¹ 0.998 in the original environment; 0.990 to 0.994 when re-measured in a
-second one, with the old and new code alike: the clustering packages'
-versions change it, not Decant. ² Not re-measured.
+second one, with the old and new code alike, and 0.998 to 0.999 in a
+third: the clustering packages' versions change it, not Decant. ² Not re-measured.
 
 **What this means in practice:**
 

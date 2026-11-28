@@ -74,12 +74,13 @@ numbers are the paper's own, not a run here.
 | mixtures 1k, 5k, 10k v3 (seen in design): retain | 0.982 | **0.992** | 0.982 | 0.984 | not run |
 | mixtures 1k, 5k, 10k v3 (seen in design): **removal** | **0.862** | 0.444 | 0.679 | 0.637 | not run |
 | mixture 20k: retain / removal | not rerun | 0.989 / 0.616 | 0.992 / 0.345 | 0.983 / 0.722 | 0.996 / 0.729 |
-| Smart-seq2, no ambient RNA: retain | 0.990–0.998¹ | 0.998² | 0.989 | 0.952 | 0.797 |
+| Smart-seq2, no ambient RNA: retain | 0.990–0.998† | 0.998‡ | 0.989 | 0.952 | 0.797 |
 
-¹ 0.998 in the original environment; 0.990 (PCA clusters) and 0.994
+† 0.998 in the original environment; 0.990 (PCA clusters) and 0.994
 (Harmony clusters) when re-measured in a second one, with the old and new
-code alike. The difference comes from the clustering packages' versions, not
-from Decant (`validation/BENCHMARK.md`, 1j). ² Not re-measured in the second
+code alike; 0.998 to 0.999 again in a third run (harmony 2.0.5). The
+difference comes from the clustering packages' versions, not from Decant
+(`validation/BENCHMARK.md`, 1j and 1l). ‡ Not re-measured in the second
 environment.
 
 **Not yet re-checked: the mixture rows.** The second environment's held-out
@@ -129,7 +130,7 @@ level ambient RNA could explain; "not ambient" are those too high to be
 ambient, mostly B-cell doublets. A good tool removes the first and keeps the
 second.
 
-| | Decant | SoupX | DecontX | CellBender¹ | AmbiDose | scAR |
+| | Decant² | SoupX | DecontX | CellBender¹ | AmbiDose | scAR |
 |---|---|---|---|---|---|---|
 | ambient-compatible foreign counts removed | 88–95% | 76–94% | 97–100% | 54–98% | 67–79% | 99–100% |
 | counts that are not ambient removed (lower is better) | 14–37% | 12–31% | 96–100% | 4–68% | 82–100% | 58–82% |
@@ -138,6 +139,13 @@ second.
 | run time (4 CPU cores) | 11 s | 12 s | 34 s | 55 min | 73 s | 15 min |
 
 ¹ Reduced CPU configuration; CellBender is designed for a GPU.
+
+² Decant's column was measured with an earlier version, before
+`bayes_absent` became the default. The current default on the same data
+and scorer removes 94.3 / 95.3 / 86.6% of ambient-compatible foreign counts
+(immunoglobulin / monocyte / NK), 12.0 / 16.1 / 25.4% of counts that are
+not ambient, and 1.3 / 4.5 / 2.1% of native marker signal, adding 0 counts
+(`validation/BENCHMARK.md`, 1l).
 
 Decant removes more ambient-compatible counts than SoupX and AmbiDose on all
 three marker sets and than CellBender (as run here) on two of three. It keeps

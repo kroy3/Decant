@@ -34,10 +34,10 @@
 "NIH16","microglia",262,1257,0,0,0
 "NIH16","oligodendrocyte",2135,9650,0,0,0
 "NIH16","unassigned",1540,11082,0,0,0
-"NIH28","OPC",81,485,0,0,0
+"NIH28","OPC",81,1715,0,0,0
 "NIH28","astrocyte",225,2371,0,0,0
-"NIH28","excitatory",61,97,0,0,0
-"NIH28","inhibitory",55,214,0,0,0
+"NIH28","excitatory",61,283,0,0,0
+"NIH28","inhibitory",55,641,0,0,0
 "NIH28","microglia",9,9,17543,0,0
 "NIH28","oligodendrocyte",482,3022,0,0,0
 "NIH28","unassigned",514,5243,0,0,0

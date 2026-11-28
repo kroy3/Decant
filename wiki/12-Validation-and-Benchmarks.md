@@ -152,9 +152,9 @@ unchanged. The score depends on the clustering: 0.998 in the original
 environment (estimated contamination 0.2%), and 0.990 with PCA clusters or
 0.994 with Harmony clusters when re-measured in a second environment, where
 one donor (HP1506401) was estimated at 1.9% and kept 0.984. The old and new
-code gave the same numbers there, so the package versions behind the
-clustering, not Decant, account for the gap (`validation/BENCHMARK.md`,
-1j). A tool that does nothing would score 1.0 here, so
+code gave the same numbers there, and a third run (harmony 2.0.5) gave
+0.998 to 0.999 again, so the package versions behind the clustering, not
+Decant, account for the gap (`validation/BENCHMARK.md`, 1j and 1l). A tool that does nothing would score 1.0 here, so
 this control tests only that a tool does not over-correct. Together with
 12.2 it shows that Decant is **conservative**.
 
