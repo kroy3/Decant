@@ -658,7 +658,8 @@ comparison therefore mixes code versions, and the 10k gap (0.573 against
 0.811) is not evidence that clustering moves the result. The same holds
 for 1k: the check above ran two versions in this environment, not one
 version in both. Neither gap can be attributed to clustering until one
-version is run in both environments. DecontX could not be run here (decontX 1.0.0 and celda 1.18.2
+version is run in both environments. *(Done in 1o: all mixture rows reproduce
+exactly; the gaps were the file mismatch alone.)* DecontX could not be run here (decontX 1.0.0 and celda 1.18.2
 both fail inside a dependency on R 4.3); the recorded DecontX numbers stand.
 
 **Tiny-cluster guard.** The 9-cell brain cluster of 1i was not re-run (the
@@ -967,9 +968,46 @@ in every replicate, so the truth is scored directly (protocol, amendment 1).
 any of this was run. Per the stop rule the candidate is not pre-registered
 for the judges, rep2 and rep3 stay unscored, and no further variant is
 tried on rep1. `collapse_fallback = "two_sided"` stays an opt-in, labelled
-as not adopted. On rep1 it brings PT, 77% of the scored cells, from 0.120
+as not adopted. *Maintainer decision afterwards: the guard is kept, the
+kidney overestimate stays a documented limit (README, Limits), and rep2 and
+rep3 stay unscored for a future candidate.* On rep1 it brings PT, 77% of the scored cells, from 0.120
 to 0.064 against 0.066, but it was never tested on held-out data and it
 raises rho on a sample with no ambient RNA.
+
+## 1o. The mixture rows, re-run in a second environment (one code version per comparison)
+
+Scripts: `benchmark_removal_heldout.R` (v3 and unused sets),
+`benchmark_species_mixture.R low_complexity` and `rerun_20k_bayes_absent.R`
+(20k); results: `results/rerun_1o/`, `results/species_mixture_20k_rerun.csv`.
+Same environment as 1j (R 4.3.3, Seurat 5.0.1, Ubuntu packages). The inputs
+and Seurat clusters were built here. Each row is run with the commit that
+produced it and with the current code:
+
+| row | recorded | commit that produced it, here | current code, here |
+|---|---|---|---|
+| hgmm 1k/5k/10k v3, `bayes_absent` retain / removal | 0.982 / 0.862 | db6f672: 0.982 / 0.862 | 0.982 / 0.862 |
+| same, `bayes_cell` | 0.992 / 0.444 | db6f672: 0.992 / 0.444 | 0.992 / 0.445 |
+| same, SoupX | 0.982 / 0.679 | 0.982 / 0.679 | |
+| hgmm_1k, hgmm_1k_v2 (unused), `bayes_absent` | 0.9918 / 0.891 | db6f672: identical per dataset | identical |
+| same, `bayes_cell` | 0.9945 / 0.531 | db6f672: identical per dataset | identical |
+| 20k, `bayes_cell` | 0.989 / 0.616 | aace2fd: 0.989 / 0.616 | 0.9885 / 0.6157 |
+| **20k, `bayes_absent` (default)** | not run before | | **0.979 / 0.873** |
+
+Per dataset the held-out numbers match the record to every printed digit
+(the script's own mean also averages hgmm_100, which is reported, not
+scored; the README's figures are the two primary mixtures). So:
+- **None of the mixture rows depends on the environment.** The clustering
+  sensitivity 1j inferred for hgmm 10k came entirely from the mismatched
+  results file it compared against (correction in 1j).
+- **Only the Smart-seq2 negative control moved between environments**
+  (0.990 to 0.999, with the clustering packages; 1j, 1l).
+- **20k, default:** removal 0.873, the highest on this mixture (DecontX
+  0.722, CellBender published 0.729), at retain 0.979, the lowest (DecontX
+  0.983, CellBender 0.996). 20k was used in developing the estimate (1c), so
+  it is not held out.
+- Not re-run: SoupX on 20k (it ran out of memory on 2.95M empty droplets,
+  15 GB machine) and DecontX everywhere (not installable on R 4.3, 1j); their
+  recorded values stand.
 
 ## 2. Simulated data with ground truth
 
