@@ -696,7 +696,8 @@ clusters no longer get the call; on hgmm 1k the guard changes nothing.
 ## 1k. The tiny-cluster guard on the brain cluster it targets
 
 Script: `check_tiny_cluster_guard_brain.R`; results:
-`results/tiny_cluster_guard_brain_*.csv`. Same six GSE272082 libraries,
+`results/tiny_cluster_guard_brain_*.csv` (re-run after 1l; only the
+informative-gene counts of three borrowing NIH28 clusters changed). Same six GSE272082 libraries,
 cells, empties and fixed marker labels as 1i, current code, the two Decant
 rules only. Run in the second environment of 1j. Labels here come from a
 fixed marker recipe, not from clustering, so they do not depend on package
@@ -794,6 +795,24 @@ Effect on corrected counts (default `bayes_absent`, reported, not gated):
   monocyte native markers lost 4.7% -> 4.5%. Fewer counts that cannot be
   ambient are removed, and slightly fewer that can; Objective B (>= 0.97)
   is a little further away.
+
+Checks the pre-registration left out, run after the change:
+- **The pre-registration narrowed 1j's list.** 1j asked that any rho
+  candidate also keep Smart-seq2 rho no higher than the previous code;
+  `borrowed_percell_rho.md` did not list it. Run here with both versions
+  (Harmony clusters, harmony 2.0.5): mean retain 0.998 (previous) and 0.999
+  (rescale), mean rho 0.00195 and 0.00174 (lower: pass). Results:
+  `results/negative_control_scores*_1l.csv`. In this run the previous code
+  gives 0.998, not the 0.994 of 1j, with the same R and Seurat versions:
+  the negative control moves with the clustering packages, as 1j said, in
+  both directions.
+- **CI's falsification gates** (`scripts/run_falsification_gates.R`) pass
+  with both versions; mean L1 of the correction rules is unchanged at
+  three decimals (default `bayes_absent` 0.063, lowest).
+- **Brain (1k) re-run with the rescale:** identical means; NIH28 microglia
+  still has 9 informative genes and no absent call. Three NIH28 clusters
+  that borrow rho now have more informative genes (OPC 485 -> 1,715,
+  excitatory 97 -> 283, inhibitory 214 -> 641) and still no absent call.
 
 ## 2. Simulated data with ground truth
 
