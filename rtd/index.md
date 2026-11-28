@@ -90,9 +90,7 @@ were run on the same inputs.
 
 ¹ 0.998 in the original environment; 0.990 to 0.994 when re-measured in a
 second one, with the old and new code alike: the clustering packages'
-versions change it, not Decant. ² Not re-measured. Mixture results depend on
-clustering too: on hgmm 10k the default's removal was 0.573 in one
-environment and 0.811 in the other.
+versions change it, not Decant. ² Not re-measured.
 
 **What this means in practice:**
 

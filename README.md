@@ -82,11 +82,11 @@ code alike. The difference comes from the clustering packages' versions, not
 from Decant (`validation/BENCHMARK.md`, 1j). ² Not re-measured in the second
 environment.
 
-**Mixture results also depend on clustering.** Re-run in the second
-environment, the default's removal on hgmm 10k was 0.811 against the 0.573
-recorded, and on hgmm 1k 0.912 against 0.935, again from different clusters,
-not different code. Read single-mixture numbers as accurate to a few points
-at best, and to much less on hgmm 10k.
+**Not yet re-checked: the mixture rows.** The second environment's held-out
+re-run was compared against a results file written by an earlier version of
+`bayes_absent` (before the hybrid cap), so it does not show how much these
+numbers move between environments. Until that is re-measured with one
+version of the code, read them as one environment's result.
 
 **On human/mouse mixtures the default removes the most ambient RNA of every
 tool run here, at a small cost in the cells' own signal. In real tissue

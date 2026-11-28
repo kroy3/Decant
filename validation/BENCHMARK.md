@@ -648,7 +648,17 @@ gives 0.998 in both runs.
 The 1k and 10k differences come from the Seurat clusters, not the code
 (the commit before the tiny-cluster guard gives the same 1k numbers here).
 On hgmm 10k they are large, so results on this mixture depend strongly on
-clustering. DecontX could not be run here (decontX 1.0.0 and celda 1.18.2
+clustering.
+
+*Correction (added later).* The "recorded" column is
+`results/removal_heldout_bayes_absent.csv`, written at e341e7a, before the
+hybrid cap of 1h. It is not the version the README's v3 row (retain 0.982,
+removal 0.862, which implies about 0.79 on hgmm 10k) was measured with. The
+comparison therefore mixes code versions, and the 10k gap (0.573 against
+0.811) is not evidence that clustering moves the result. The same holds
+for 1k: the check above ran two versions in this environment, not one
+version in both. Neither gap can be attributed to clustering until one
+version is run in both environments. DecontX could not be run here (decontX 1.0.0 and celda 1.18.2
 both fail inside a dependency on R 4.3); the recorded DecontX numbers stand.
 
 **Tiny-cluster guard.** The 9-cell brain cluster of 1i was not re-run (the
