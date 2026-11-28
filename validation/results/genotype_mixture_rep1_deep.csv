@@ -1,0 +1,2 @@
+"replicate","start","scored_cells","clusters","borrowed","low_power","mae","median_err","median_rho","median_truth","median_cluster_rel_err","worst_cluster_rel_err","share_cells_over_25pct","per_cell_sd","spearman"
+"rep1","deep",6553,12,10,10,0.129622355498176,2.22146968795127,0.20697056747062,0.0642472497086399,1.14217959740231,4.08154414811102,0.990386082710209,0.0131776461165519,0.404012204960039
