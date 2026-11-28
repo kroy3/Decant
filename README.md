@@ -73,7 +73,7 @@ numbers are the paper's own, not a run here.
 | 2 mixtures never used in design (hgmm 1k): **removal** | **0.891** | 0.531 | 0.529 | 0.655 | not run |
 | mixtures 1k, 5k, 10k v3 (seen in design): retain | 0.982 | **0.992** | 0.982 | 0.984 | not run |
 | mixtures 1k, 5k, 10k v3 (seen in design): **removal** | **0.862** | 0.444 | 0.679 | 0.637 | not run |
-| mixture 20k: retain / removal | not rerun | 0.989 / 0.616 | 0.992 / 0.345 | 0.983 / 0.722 | 0.996 / 0.729 |
+| mixture 20k (used in developing the estimate): retain / removal | 0.979 / **0.873** | 0.989 / 0.616 | 0.992 / 0.345 | 0.983 / 0.722 | **0.996** / 0.729 |
 | Smart-seq2, no ambient RNA: retain | 0.990–0.998† | 0.998‡ | 0.989 | 0.952 | 0.797 |
 
 † 0.998 in the original environment; 0.990 (PCA clusters) and 0.994
@@ -83,11 +83,11 @@ difference comes from the clustering packages' versions, not from Decant
 (`validation/BENCHMARK.md`, 1j and 1l). ‡ Not re-measured in the second
 environment.
 
-**Not yet re-checked: the mixture rows.** The second environment's held-out
-re-run was compared against a results file written by an earlier version of
-`bayes_absent` (before the hybrid cap), so it does not show how much these
-numbers move between environments. Until that is re-measured with one
-version of the code, read them as one environment's result.
+**The mixture rows reproduce exactly.** Re-run in a second environment
+with both the code that produced them (db6f672) and the current code, every
+held-out mixture number above matched the record to the printed digits,
+as did `bayes_cell` on the 20k mixture (`validation/BENCHMARK.md`, 1o). Only
+the Smart-seq2 control moved. The default's 20k row is new in that re-run.
 
 **On human/mouse mixtures the default removes the most ambient RNA of every
 tool run here, at a small cost in the cells' own signal. In real tissue
