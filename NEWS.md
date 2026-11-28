@@ -42,9 +42,9 @@
   ambient counts in the cluster (and in the empties), and a cluster whose
   share of genes called absent exceeds every other cluster's by more than
   0.10 keeps the `bayes_cell` rule. In simulation a 1-cell cluster kept
-  0.37 of its native counts before and 0.83 now (`bayes_cell`: 0.83). The
-  9-cell brain cluster of 1i is the case this targets; it has not been
-  re-run.
+  0.37 of its native counts before and 0.83 now (`bayes_cell`: 0.83). On the
+  9-cell brain cluster of 1i, the case this targets, it had 9 informative
+  genes and the call no longer applies (BENCHMARK 1k).
 
 * **The bound 0 <= corrected <= raw is now asserted, not clipped.** Every
   rule satisfies it by construction (checked over 64.5M entries of the gate
@@ -60,8 +60,8 @@
   call applied in 1 of 42 clusters, so its large gain is shown only on
   species mixtures. Oligodendrocytes and astrocytes lost 2.7 points more
   foreign signal, from the cap rule. The one cluster where the call applied
-  had 9 cells and 17,543 genes called absent, a degenerate fit; avoid the
-  default on tiny clusters (`validation/BENCHMARK.md` 1i).
+  had 9 cells and 17,543 genes called absent, a degenerate fit
+  (`validation/BENCHMARK.md` 1i); the information guard now stops it (1k).
 
 * **The default correction is now `bayes_absent`** (was `bayes_cell`).
   It removes the most ambient RNA of every tool run here: 0.891 on two

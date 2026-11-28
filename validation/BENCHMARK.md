@@ -696,6 +696,49 @@ clusters no longer get the call; on hgmm 1k the guard changes nothing.
   must be committed to `preregistration/` before measuring, since a power
   target can be met by choosing the simulator.
 
+## 1k. The tiny-cluster guard on the brain cluster it targets
+
+Script: `check_tiny_cluster_guard_brain.R`; results:
+`results/tiny_cluster_guard_brain_*.csv`. Same six GSE272082 libraries,
+cells, empties and fixed marker labels as 1i, current code, the two Decant
+rules only. Run in the second environment of 1j. Labels here come from a
+fixed marker recipe, not from clustering, so they do not depend on package
+versions.
+
+For every library and label the absence call was evaluated three ways. Only
+one cluster ever had genes called absent:
+
+| library | cluster | cells | informative genes | absent, 1i code | absent, guard | absent, guard + cap |
+|---|---|---|---|---|---|---|
+| NIH28 | microglia | 9 | 9 | 17,543 | 0 | 0 |
+
+The 1i code path still reproduces the degenerate fit exactly (17,543 genes).
+The information guard (50 genes with at least 5 expected ambient counts)
+stops it. The degeneracy cap could not have: it compares a cluster with the
+other clusters whose call applied, and in NIH28 there were none. Run
+through `decant()` itself, the 9 microglia cells keep 33,483 counts with
+`bayes_absent` and 33,492 with `bayes_cell` (raw 34,024; largest entry
+difference 0.78), so the call no longer applies there.
+
+Mean over the six libraries (current code):
+
+| type | method | foreign removed | native removed | doublet-level kept |
+|---|---|---|---|---|
+| microglia | bayes_absent | 0.0921 | 0.0034 | 0.988 |
+| microglia | bayes_cell | 0.0909 | 0.0034 | 0.996 |
+| oligodendrocyte | bayes_absent | 0.3459 | 0.0390 | 0.815 |
+| oligodendrocyte | bayes_cell | 0.3193 | 0.0390 | 0.902 |
+| astrocyte | bayes_absent | 0.3263 | 0.0214 | 0.834 |
+| astrocyte | bayes_cell | 0.2993 | 0.0214 | 0.900 |
+
+The microglia figures are those of 1i (0.092 against 0.091). The NIH28
+microglia cluster is below the 20-cell scoring floor, so the means cannot
+show the guard. The pre-registered outcome, no gain, is unchanged. Note the
+doublet-level column: the default keeps fewer of the counts too high to be
+ambient in oligodendrocytes and astrocytes (0.815 and 0.834 against 0.902
+and 0.900). This is the cap rule's extra removal of 1i, and part of it is
+counts that are not ambient.
+
 ## 2. Simulated data with ground truth
 
 `simulate_experiment()`, easy and stress settings, k-means clusters given to

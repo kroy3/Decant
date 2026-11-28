@@ -110,10 +110,11 @@ What it costs, against the previous default `bayes_cell`:
   foreign signal, from its cap rule, not its gene-level call; part of that is
   counts too high to be ambient.
 - **Tiny clusters:** the one brain cluster where it applied had 9 cells, and
-  it called 17,543 genes absent there, which looks like a degenerate fit. A
-  guard now sends such clusters back to the `bayes_cell` rule; it works in
-  simulation (1- and 5-cell clusters) but has not yet been re-run on that
-  brain cluster. Until it has, merge clusters of a few cells first.
+  it called 17,543 genes absent there, a degenerate fit. An information
+  guard (at least 50 genes with 5 or more expected ambient counts) now sends
+  such clusters back to the `bayes_cell` rule. Re-run on that cluster, it had
+  9 such genes and the call no longer applies; nothing else in the six
+  brain libraries changed (`validation/BENCHMARK.md`, 1k).
 
 Use `correction = "bayes_cell"` when keeping every native count matters
 more than removing the soup. Results on further mixtures and the history
