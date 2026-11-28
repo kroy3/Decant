@@ -74,4 +74,15 @@ stay unspent.
 
 ## Amendments
 
-None.
+1. *Before any judge was scored.* **Scale.** The truth is a share of
+   non-mitochondrial reads (`noMito`), while rho is a share of all UMIs;
+   here mitochondrial transcripts are 54% of the soup and 44% of the cells'
+   UMIs. All metrics are computed on the truth's scale, per cell:
+   rho_nm = rho x (1 - mitochondrial share of the soup) x UMIs / non-mito
+   UMIs, and clusters are weighted by non-mito UMIs. `validate_genotype_mixture.R`
+   does this. **Target.** Janssen et al. 2023 (Europe PMC PMC10278251)
+   state that "the median contribution of barcode swapping to background
+   noise is lower than 10% for all replicates" and that the majority of
+   background molecules originates from ambient RNA. So the truth is scored
+   directly; a correct ambient estimator should sit at most about 10%
+   below it.

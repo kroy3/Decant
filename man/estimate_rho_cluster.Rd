@@ -19,7 +19,8 @@ estimate_rho_cluster(
   weak_kappa = 30,
   weak_ci_width = 0.05,
   weak_rule = c("evidence", "any"),
-  start = c("low", "deep")
+  start = c("low", "deep"),
+  collapse_fallback = c("none", "two_sided")
 )
 }
 \arguments{
@@ -92,6 +93,12 @@ tested only on development data, \code{validation/BENCHMARK.md} 1m) re-runs such
 cluster from the low decile of genes deep enough to expect
 \code{min_expected} counts at \code{floor_rho}, and keeps that fit only if its
 absent set is not collapsed and its rho is at most \code{max_rho}.}
+
+\item{collapse_fallback}{\code{"none"} (default) or \code{"two_sided"} (not
+adopted: it failed the Smart-seq2 guard in development,
+\code{validation/BENCHMARK.md} 1n, and was never judged on held-out data): a cluster
+whose one-sided absent set collapsed is re-fitted with the two-sided
+fixed point, kept only if not collapsed and at most \code{max_rho}.}
 }
 \value{
 numeric vector of per-cell rho, with attribute \code{"clusters"}: a

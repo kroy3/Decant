@@ -9,9 +9,21 @@
 ## sees them. Run: Rscript validation/trace_rho_fixed_point.R [dataset]
 if (requireNamespace("pkgload", quietly = TRUE)) pkgload::load_all(".", quiet = TRUE) else library(Decant)
 suppressPackageStartupMessages(library(Matrix)); options(width = 220)
+## A second form traces the kidney development replicate on non-mitochondrial
+## genes: Rscript validation/trace_rho_fixed_point.R kidney_rep1_nomito
+## (needs validation/data/kidney/rep1_prep.rds; no gene-level truth there, so
+## the species columns are NA).
 ds <- commandArgs(TRUE)[1]; if (is.na(ds)) ds <- "hgmm_10k_v3"
-x <- readRDS(file.path("validation", "data", ds, "removal_inputs.rds"))
-soup <- rowSums(x$empties); soup <- soup / sum(soup); tot <- colSums(x$cells)
+if (ds == "kidney_rep1_nomito") {
+  p <- readRDS(file.path("validation", "data", "kidney", "rep1_prep.rds"))
+  mt <- grepl("^mt-", rownames(p$X), ignore.case = TRUE)
+  x <- list(cells = p$X[!mt, ], empties = NULL, clusters = p$cl, gene_sp = NULL, cell_sp = NULL)
+  soup <- p$soup_counts[!mt]
+} else {
+  x <- readRDS(file.path("validation", "data", ds, "removal_inputs.rds"))
+  soup <- rowSums(x$empties)
+}
+soup <- soup / sum(soup); tot <- colSums(x$cells)
 ## same soup-only filter and defaults as estimate_rho_cluster()
 alpha <- 0.01; min_expected <- 5; floor_rho <- 0.005; n_top <- 50; min_disp <- 50
 ks <- sort(unique(x$clusters)); Xk <- .cluster_sums(x$cells, x$clusters, ks)
@@ -21,7 +33,7 @@ if (any(so)) { soup[so] <- 0; soup <- soup / sum(soup) }
 rows <- list()
 for (i in seq_along(ks)) {
   j <- x$clusters == ks[i]; X <- Xk[, i]; e <- soup * sum(tot[j]); ok <- e > 0
-  sp <- names(which.max(table(x$cell_sp[j]))); truly_absent <- x$gene_sp != sp
+  truly_absent <- if (is.null(x$gene_sp)) rep(NA, length(X)) else x$gene_sp != names(which.max(table(x$cell_sp[j])))
   r <- X / pmax(e, 1e-300); pw <- ok & e >= 4 * min_expected
   if (sum(pw) < 50) pw <- ok & e >= stats::quantile(e[ok], 0.5)
   lo <- pw & r <= stats::quantile(r[pw], 0.1); rho <- max(sum(X[lo]) / sum(e[lo]), floor_rho)
