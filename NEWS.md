@@ -5,9 +5,10 @@
   collapsed from genes deep enough to be counted. On hgmm 10k (development)
   it moved the median cluster error from -43% to -4%, but none of the five
   held-out mixtures has a collapsed cluster, so it was not tested there and
-  the default is unchanged. Found on those mixtures: the current estimate is
-  within 2 to 15% per cluster on four of them, and 60 to 70% low on two
-  clusters of hgmm 12k that do not collapse.
+  the default is unchanged. `decant()` does not pass `start` through; give
+  its result to `decant(rho = )`. Found on those mixtures: the level is
+  close on four (per-cell median 4.5 to 15% low), but on hgmm 12k half the
+  cells sit in two clusters 60 to 70% low that do not collapse.
 
 * **Per-cell rho in borrowed clusters is rescaled to the borrowed level**
   (pre-registered, BENCHMARK 1l). A cluster that borrows rho still shrank

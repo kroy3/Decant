@@ -849,23 +849,27 @@ identical).
 hgmm_1k_v2, hgmm_6k, hgmm_12k or 10k_hgmm_3p_nextgem_Chromium_X collapses
 under the current code, so the candidate never runs there. As pre-stated:
 not tested on held-out data, not adopted. `start = "deep"` stays an opt-in
-whose only evidence is development data.
+whose only evidence is development data. `decant()` does not pass it
+through: compute rho with `estimate_rho_cluster(..., start = "deep")` and
+give it to `decant(rho = )`.
 
-| judge | cells | clusters | per-cell MAE | median cluster error | median rho / truth |
-|---|---|---|---|---|---|
-| hgmm_1k | 1,014 | 3 | 0.0026 | -12.6% | 0.0144 / 0.0169 |
-| hgmm_1k_v2 | 1,074 | 3 | 0.0047 | -15.3% | 0.0174 / 0.0195 |
-| hgmm_6k | 6,649 | 4 | 0.0017 | -5.0% | 0.0285 / 0.0301 |
-| hgmm_12k | 12,152 | 5 | 0.0119 | -2.4% | 0.0254 / 0.0362 |
-| 10k nextgem X | 9,090 | 6 | 0.0032 | -2.5% | 0.0197 / 0.0206 |
+| judge | cells | clusters | per-cell MAE | median cluster error | per-cell median rho / truth (error) | cells in clusters > 25% off |
+|---|---|---|---|---|---|---|
+| hgmm_1k | 1,014 | 3 | 0.0026 | -12.6% | 0.0144 / 0.0169 (-15%) | 0% |
+| hgmm_1k_v2 | 1,074 | 3 | 0.0047 | -15.3% | 0.0174 / 0.0195 (-10%) | 0% |
+| hgmm_6k | 6,649 | 4 | 0.0017 | -5.0% | 0.0285 / 0.0301 (-5%) | 0% |
+| hgmm_12k | 12,152 | 5 | 0.0119 | -2.4% | 0.0254 / 0.0362 (**-30%**) | **51%** |
+| 10k nextgem X | 9,090 | 6 | 0.0032 | -2.5% | 0.0197 / 0.0206 (-4.5%) | 0% |
+
+The median over clusters, the decision metric, weights every cluster
+equally; on hgmm 12k it hides that half the cells are 60 to 70% low.
 
 What this shows instead:
-- **The collapse is not general.** On five mixtures never compared with a
-  rho truth, the current estimator is within 2 to 15% of the truth per
-  cluster (median), slightly low on all five. The collapse has been seen on
-  hgmm 5k and 10k v3 only.
-- **A different failure, on hgmm 12k:** two large clusters (4,739 and 1,425
-  cells) settle at 0.0089 and 0.0114 against 0.029 and 0.028 (-70%, -60%)
+- **The collapse was not seen on any held-out mixture** (only on hgmm 5k
+  and 10k v3). The level is close on four of the five (per-cell median 4.5
+  to 15% low, no cluster more than 25% off) and low on all five.
+- **A different failure, on hgmm 12k, covering half its cells:** two
+  clusters (4,739 and 1,425 cells, 51% of the cells) settle at 0.0089 and 0.0114 against 0.029 and 0.028 (-70%, -60%)
   with 186 and 313 absent genes, not collapsed, so not low-power and not
   borrowed. This candidate does not touch it, and hgmm 12k can no longer
   judge a candidate aimed at it.

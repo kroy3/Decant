@@ -87,8 +87,8 @@ cover enough soup is usually estimated well, so "any" raises false
 alarms on soup-dominant cell types.}
 
 \item{start}{how pass 1 starts when a cluster's absent set collapses.
-\code{"low"} (default) keeps the low-decile start. \code{"deep"} (candidate,
-\code{validation/preregistration/rho_level_deep_start.md}) re-runs such a
+\code{"low"} (default) keeps the low-decile start. \code{"deep"} (not adopted:
+tested only on development data, \code{validation/BENCHMARK.md} 1m) re-runs such a
 cluster from the low decile of genes deep enough to expect
 \code{min_expected} counts at \code{floor_rho}, and keeps that fit only if its
 absent set is not collapsed and its rho is at most \code{max_rho}.}
