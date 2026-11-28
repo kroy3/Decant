@@ -204,12 +204,14 @@
 <td>not run</td>
 </tr>
 <tr>
-<td>mixture 20k: retain / removal</td>
-<td>not rerun</td>
+<td>mixture 20k (used in developing the estimate): retain / removal</td>
+<td>0.979 / <strong>0.873</strong>
+</td>
 <td>0.989 / 0.616</td>
 <td>0.992 / 0.345</td>
 <td>0.983 / 0.722</td>
-<td>0.996 / 0.729</td>
+<td>
+<strong>0.996</strong> / 0.729</td>
 </tr>
 <tr>
 <td>Smart-seq2, no ambient RNA: retain</td>
@@ -222,7 +224,7 @@
 </tbody>
 </table>
 <p>† 0.998 in the original environment; 0.990 (PCA clusters) and 0.994 (Harmony clusters) when re-measured in a second one, with the old and new code alike; 0.998 to 0.999 again in a third run (harmony 2.0.5). The difference comes from the clustering packages’ versions, not from Decant (<code>validation/BENCHMARK.md</code>, 1j and 1l). ‡ Not re-measured in the second environment.</p>
-<p><strong>Not yet re-checked: the mixture rows.</strong> The second environment’s held-out re-run was compared against a results file written by an earlier version of <code>bayes_absent</code> (before the hybrid cap), so it does not show how much these numbers move between environments. Until that is re-measured with one version of the code, read them as one environment’s result.</p>
+<p><strong>The mixture rows reproduce exactly.</strong> Re-run in a second environment with both the code that produced them (db6f672) and the current code, every held-out mixture number above matched the record to the printed digits, as did <code>bayes_cell</code> on the 20k mixture (<code>validation/BENCHMARK.md</code>, 1o). Only the Smart-seq2 control moved. The default’s 20k row is new in that re-run.</p>
 <p><strong>On human/mouse mixtures the default removes the most ambient RNA of every tool run here, at a small cost in the cells’ own signal. In real tissue (brain, blood) it has not shown a gain over <code>bayes_cell</code>; see below.</strong> On the two mixtures that judged it (downloaded only after the method was frozen and the criteria were committed) it removed 0.891 of ambient signal against DecontX’s 0.655, and kept 0.9918 against DecontX’s 0.9920. That missed the pre-stated bar of keeping at least as much as DecontX by 0.02 points; it was made the default by the maintainer’s decision anyway (<code>validation/BENCHMARK.md</code>, 1h).</p>
 <p>What it costs, against the previous default <code>bayes_cell</code>:</p>
 <ul>
@@ -441,7 +443,9 @@
 <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
 </h2>
 <ul>
-<li>Ground truth so far is four human/mouse mixtures and one negative control, all from cell lines. On the 10k mixture Decant underestimates contamination (0.021 against 0.062) and ranks cells poorly; DecontX does better there. The genotype mixture and the paper’s medium- and high-complexity datasets are not yet run.</li>
+<li>
+<strong>The contamination estimate is far off in kidney</strong>, the one tissue with a per-cell truth so far (a genotype mixture, one development replicate; <code>validation/BENCHMARK.md</code> 1n): the median is 89% too high, most cell types borrow rho from one cluster, and low-mitochondria types come out too low. A fix that brought the median to the truth there raised rho on a sample with no ambient RNA and was not adopted. In tissue like this, supply <code>rho</code> from another method (CellBender estimated it best in the dataset’s own paper) or treat the estimate with caution.</li>
+<li>Other ground truth is human/mouse cell-line mixtures and one negative control. On five held-out mixtures the estimate is within 4 to 15% at the median, but on hgmm 12k half the cells sit in two clusters 60 to 70% low, and on hgmm 10k most clusters collapse and borrow a value 29 to 43% low (BENCHMARK 1m). The paper’s medium- and high-complexity datasets are not yet run.</li>
 <li>When the soup resembles the cells (a single cell type), contamination cannot be estimated from expression. Decant then warns and asks for <code>rho</code>; the number it reports in that case is not reliable.</li>
 <li>Memory: about 9.5 GB for 11,000 cells and 1.9 million empty droplets.</li>
 <li>

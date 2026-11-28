@@ -83,7 +83,7 @@ CellBender’s numbers are the paper’s own, not a run here.
 | 2 mixtures never used in design (hgmm 1k): **removal** | **0.891** | 0.531 | 0.529 | 0.655 | not run |
 | mixtures 1k, 5k, 10k v3 (seen in design): retain | 0.982 | **0.992** | 0.982 | 0.984 | not run |
 | mixtures 1k, 5k, 10k v3 (seen in design): **removal** | **0.862** | 0.444 | 0.679 | 0.637 | not run |
-| mixture 20k: retain / removal | not rerun | 0.989 / 0.616 | 0.992 / 0.345 | 0.983 / 0.722 | 0.996 / 0.729 |
+| mixture 20k (used in developing the estimate): retain / removal | 0.979 / **0.873** | 0.989 / 0.616 | 0.992 / 0.345 | 0.983 / 0.722 | **0.996** / 0.729 |
 | Smart-seq2, no ambient RNA: retain | 0.990–0.998† | 0.998‡ | 0.989 | 0.952 | 0.797 |
 
 † 0.998 in the original environment; 0.990 (PCA clusters) and 0.994
@@ -93,12 +93,12 @@ difference comes from the clustering packages’ versions, not from Decant
 (`validation/BENCHMARK.md`, 1j and 1l). ‡ Not re-measured in the second
 environment.
 
-**Not yet re-checked: the mixture rows.** The second environment’s
-held-out re-run was compared against a results file written by an
-earlier version of `bayes_absent` (before the hybrid cap), so it does
-not show how much these numbers move between environments. Until that is
-re-measured with one version of the code, read them as one environment’s
-result.
+**The mixture rows reproduce exactly.** Re-run in a second environment
+with both the code that produced them (db6f672) and the current code,
+every held-out mixture number above matched the record to the printed
+digits, as did `bayes_cell` on the 20k mixture
+(`validation/BENCHMARK.md`, 1o). Only the Smart-seq2 control moved. The
+default’s 20k row is new in that re-run.
 
 **On human/mouse mixtures the default removes the most ambient RNA of
 every tool run here, at a small cost in the cells’ own signal. In real
@@ -250,11 +250,21 @@ subset(res, ambient_driven)   # hits a standard pipeline reports that the soup e
 
 ## Limits
 
-- Ground truth so far is four human/mouse mixtures and one negative
-  control, all from cell lines. On the 10k mixture Decant underestimates
-  contamination (0.021 against 0.062) and ranks cells poorly; DecontX
-  does better there. The genotype mixture and the paper’s medium- and
-  high-complexity datasets are not yet run.
+- **The contamination estimate is far off in kidney**, the one tissue
+  with a per-cell truth so far (a genotype mixture, one development
+  replicate; `validation/BENCHMARK.md` 1n): the median is 89% too high,
+  most cell types borrow rho from one cluster, and low-mitochondria
+  types come out too low. A fix that brought the median to the truth
+  there raised rho on a sample with no ambient RNA and was not adopted.
+  In tissue like this, supply `rho` from another method (CellBender
+  estimated it best in the dataset’s own paper) or treat the estimate
+  with caution.
+- Other ground truth is human/mouse cell-line mixtures and one negative
+  control. On five held-out mixtures the estimate is within 4 to 15% at
+  the median, but on hgmm 12k half the cells sit in two clusters 60 to
+  70% low, and on hgmm 10k most clusters collapse and borrow a value 29
+  to 43% low (BENCHMARK 1m). The paper’s medium- and high-complexity
+  datasets are not yet run.
 - When the soup resembles the cells (a single cell type), contamination
   cannot be estimated from expression. Decant then warns and asks for
   `rho`; the number it reports in that case is not reliable.

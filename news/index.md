@@ -2,6 +2,11 @@
 
 ## Decant (development version)
 
+- **The mixture benchmark rows reproduce exactly in a second
+  environment** (BENCHMARK 1o), with the code that produced them and
+  with the current code. The 20k mixture now has a row for the default:
+  retain 0.979, removal 0.873.
+
 - **First per-cell contamination truth in tissue: the default is far
   off** (BENCHMARK 1n, kidney genotype mixture, development replicate).
   On the truth’s own scale (non-mitochondrial reads) the median is 89%
