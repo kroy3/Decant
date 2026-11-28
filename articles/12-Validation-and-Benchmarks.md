@@ -134,8 +134,12 @@ says so. Its costs, in numbers:
   astrocytes lost 2.7 points more foreign signal, from its cap rule, not
   its gene-level call; part of that is counts too high to be ambient.
 - **Tiny clusters:** the one brain cluster where it applied had 9 cells,
-  and it called 17,543 genes absent there, which looks like a degenerate
-  fit. Avoid it on clusters of a few cells, or merge them first.
+  and it called 17,543 genes absent there, a degenerate fit. An
+  information guard (at least 50 genes with 5 or more expected ambient
+  counts) now sends such clusters back to the `bayes_cell` rule. Re-run
+  on that cluster, it had 9 such genes and the call no longer applies;
+  nothing else in the six brain libraries changed
+  (`validation/BENCHMARK.md`, 1k).
 
 Use `correction = "bayes_cell"` if keeping every native count matters
 most.
@@ -148,15 +152,22 @@ nothing.
 
 |                        | Endogenous retained |
 |------------------------|---------------------|
-| **Decant**             | 0.998               |
+| **Decant**             | 0.990–0.998         |
 | SoupX                  | 0.989               |
 | DecontX                | 0.952               |
 | CellBender (published) | 0.797               |
 
-Decant estimates almost no contamination (0.2%) and leaves the data
-essentially unchanged. A tool that does nothing would score 1.0 here, so
-this control tests only that a tool does not over-correct. Together with
-12.2 it shows that Decant is **conservative**.
+Decant estimates little contamination and leaves the data nearly
+unchanged. The score depends on the clustering: 0.998 in the original
+environment (estimated contamination 0.2%), and 0.990 with PCA clusters
+or 0.994 with Harmony clusters when re-measured in a second environment,
+where one donor (HP1506401) was estimated at 1.9% and kept 0.984. The
+old and new code gave the same numbers there, and a third run (harmony
+2.0.5) gave 0.998 to 0.999 again, so the package versions behind the
+clustering, not Decant, account for the gap (`validation/BENCHMARK.md`,
+1j and 1l). A tool that does nothing would score 1.0 here, so this
+control tests only that a tool does not over-correct. Together with 12.2
+it shows that Decant is **conservative**.
 
 ## 12.5 Real data without ground truth: PBMC
 

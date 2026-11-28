@@ -213,14 +213,16 @@
 </tr>
 <tr>
 <td>Smart-seq2, no ambient RNA: retain</td>
-<td>0.998</td>
-<td>0.998</td>
+<td>0.990–0.998†</td>
+<td>0.998‡</td>
 <td>0.989</td>
 <td>0.952</td>
 <td>0.797</td>
 </tr>
 </tbody>
 </table>
+<p>† 0.998 in the original environment; 0.990 (PCA clusters) and 0.994 (Harmony clusters) when re-measured in a second one, with the old and new code alike; 0.998 to 0.999 again in a third run (harmony 2.0.5). The difference comes from the clustering packages’ versions, not from Decant (<code>validation/BENCHMARK.md</code>, 1j and 1l). ‡ Not re-measured in the second environment.</p>
+<p><strong>Not yet re-checked: the mixture rows.</strong> The second environment’s held-out re-run was compared against a results file written by an earlier version of <code>bayes_absent</code> (before the hybrid cap), so it does not show how much these numbers move between environments. Until that is re-measured with one version of the code, read them as one environment’s result.</p>
 <p><strong>On human/mouse mixtures the default removes the most ambient RNA of every tool run here, at a small cost in the cells’ own signal. In real tissue (brain, blood) it has not shown a gain over <code>bayes_cell</code>; see below.</strong> On the two mixtures that judged it (downloaded only after the method was frozen and the criteria were committed) it removed 0.891 of ambient signal against DecontX’s 0.655, and kept 0.9918 against DecontX’s 0.9920. That missed the pre-stated bar of keeping at least as much as DecontX by 0.02 points; it was made the default by the maintainer’s decision anyway (<code>validation/BENCHMARK.md</code>, 1h).</p>
 <p>What it costs, against the previous default <code>bayes_cell</code>:</p>
 <ul>
@@ -228,7 +230,7 @@
 <li>
 <strong>Its gain is shown only on species mixtures.</strong> In real tissue its gene-level call almost never applies, and it then behaves as <code>bayes_cell</code>. On PBMC 4k it never applied and the output matched. In brain (six GSE272082 libraries, pre-registered) it applied in 1 of 42 clusters, and microglia lost the same share of genes foreign to them as with <code>bayes_cell</code> (0.092 against 0.091). Oligodendrocytes and astrocytes lost 2.7 points more foreign signal, from its cap rule, not its gene-level call; part of that is counts too high to be ambient.</li>
 <li>
-<strong>Tiny clusters:</strong> the one brain cluster where it applied had 9 cells, and it called 17,543 genes absent there, which looks like a degenerate fit. Avoid it on clusters of a few cells, or merge them first.</li>
+<strong>Tiny clusters:</strong> the one brain cluster where it applied had 9 cells, and it called 17,543 genes absent there, a degenerate fit. An information guard (at least 50 genes with 5 or more expected ambient counts) now sends such clusters back to the <code>bayes_cell</code> rule. Re-run on that cluster, it had 9 such genes and the call no longer applies; nothing else in the six brain libraries changed (<code>validation/BENCHMARK.md</code>, 1k).</li>
 </ul>
 <p>Use <code>correction = "bayes_cell"</code> when keeping every native count matters more than removing the soup. Results on further mixtures and the history of the contamination estimate are in <a href="validation/BENCHMARK.html"><code>validation/BENCHMARK.md</code></a>, sections 1c to 1h.</p>
 </div>
@@ -248,7 +250,7 @@
 </colgroup>
 <thead><tr>
 <th></th>
-<th>Decant</th>
+<th>Decant²</th>
 <th>SoupX</th>
 <th>DecontX</th>
 <th>CellBender¹</th>
@@ -304,6 +306,7 @@
 </tbody>
 </table>
 <p>¹ Reduced CPU configuration; CellBender is designed for a GPU.</p>
+<p>² Decant’s column was measured with an earlier version, before <code>bayes_absent</code> became the default. The current default on the same data and scorer removes 94.3 / 95.3 / 86.6% of ambient-compatible foreign counts (immunoglobulin / monocyte / NK), 12.0 / 16.1 / 25.4% of counts that are not ambient, and 1.3 / 4.5 / 2.1% of native marker signal, adding 0 counts (<code>validation/BENCHMARK.md</code>, 1l).</p>
 <p>Decant removes more ambient-compatible counts than SoupX and AmbiDose on all three marker sets and than CellBender (as run here) on two of three. It keeps the counts that are not ambient, which DecontX, AmbiDose and scAR remove, and it is as fast as the fastest tool. DecontX removes 5 to 9 points more of the ambient-compatible counts. Details and caveats: <a href="validation/BENCHMARK.html"><code>validation/BENCHMARK.md</code></a>.</p>
 </div>
 <div class="section level3">

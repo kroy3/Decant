@@ -2,6 +2,17 @@
 
 ## Decant (development version)
 
+- **Per-cell rho in borrowed clusters is rescaled to the borrowed
+  level** (pre-registered, BENCHMARK 1l). A cluster that borrows rho
+  still shrank its cells toward its own few absent genes, and they
+  drifted from the borrowed value (PBMC 4k: one 70-cell cluster averaged
+  0.108 against a borrowed 0.067, one cell 0.90). Their UMI-weighted
+  mean is now the borrowed rho; the ranking within the cluster is kept.
+  On hgmm 5k the per-cell error in the borrowed cluster fell from 0.051
+  to 0.043. It does not fix the borrowed level itself, which is about 3x
+  too low there. PBMC 4k: doublet-level NK counts removed 32% -\> 25%,
+  ambient-compatible 87.5% -\> 86.6%.
+
 - **Identifiability diagnostics and a classed warning.**
   [`decant()`](https://kroy3.github.io/Decant/reference/decant.md)
   returns `$identifiability`: per cluster, the weighted cosine and Gram
@@ -19,8 +30,8 @@
   genes was estimated within 0.005 of the truth. `weak_rule = "any"`
   flags it too. Known limitation, found with these diagnostics: a
   borrowed cluster’s per-cell values still use its own absent genes and
-  can run high (simulation: cluster mean 0.26, borrowed 0.101, truth
-  0.103); not changed here.
+  could run high (simulation: cluster mean 0.26, borrowed 0.101, truth
+  0.103); now rescaled, see the entry above.
 
 - **Large raw matrices without loading the empty droplets.**
   [`read_10x_streaming()`](https://kroy3.github.io/Decant/reference/read_10x_streaming.md)
@@ -57,8 +68,9 @@
   cluster whose share of genes called absent exceeds every other
   cluster’s by more than 0.10 keeps the `bayes_cell` rule. In simulation
   a 1-cell cluster kept 0.37 of its native counts before and 0.83 now
-  (`bayes_cell`: 0.83). The 9-cell brain cluster of 1i is the case this
-  targets; it has not been re-run.
+  (`bayes_cell`: 0.83). On the 9-cell brain cluster of 1i, the case this
+  targets, it had 9 informative genes and the call no longer applies
+  (BENCHMARK 1k).
 
 - **The bound 0 \<= corrected \<= raw is now asserted, not clipped.**
   Every rule satisfies it by construction (checked over 64.5M entries of
@@ -75,8 +87,8 @@
   gain is shown only on species mixtures. Oligodendrocytes and
   astrocytes lost 2.7 points more foreign signal, from the cap rule. The
   one cluster where the call applied had 9 cells and 17,543 genes called
-  absent, a degenerate fit; avoid the default on tiny clusters
-  (`validation/BENCHMARK.md` 1i).
+  absent, a degenerate fit (`validation/BENCHMARK.md` 1i); the
+  information guard now stops it (1k).
 
 - **The default correction is now `bayes_absent`** (was `bayes_cell`).
   It removes the most ambient RNA of every tool run here: 0.891 on two

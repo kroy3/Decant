@@ -323,9 +323,12 @@ from its cap rule, not its gene-level call; part of that is counts too
 high to be ambient.</li>
 <li>
 <strong>Tiny clusters:</strong> the one brain cluster where it
-applied had 9 cells, and it called 17,543 genes absent there, which
-looks like a degenerate fit. Avoid it on clusters of a few cells, or
-merge them first.</li>
+applied had 9 cells, and it called 17,543 genes absent there, a
+degenerate fit. An information guard (at least 50 genes with 5 or more
+expected ambient counts) now sends such clusters back to the
+<code>bayes_cell</code> rule. Re-run on that cluster, it had 9 such
+genes and the call no longer applies; nothing else in the six brain
+libraries changed (<code>validation/BENCHMARK.md</code>, 1k).</li>
 </ul>
 <p>Use <code>correction = "bayes_cell"</code> if keeping every native
 count matters most.</p>
@@ -344,7 +347,7 @@ removes nothing.</p>
 <tbody>
 <tr class="odd">
 <td><strong>Decant</strong></td>
-<td>0.998</td>
+<td>0.990–0.998</td>
 </tr>
 <tr class="even">
 <td>SoupX</td>
@@ -360,10 +363,18 @@ removes nothing.</p>
 </tr>
 </tbody>
 </table>
-<p>Decant estimates almost no contamination (0.2%) and leaves the data
-essentially unchanged. A tool that does nothing would score 1.0 here, so
-this control tests only that a tool does not over-correct. Together with
-12.2 it shows that Decant is <strong>conservative</strong>.</p>
+<p>Decant estimates little contamination and leaves the data nearly
+unchanged. The score depends on the clustering: 0.998 in the original
+environment (estimated contamination 0.2%), and 0.990 with PCA clusters
+or 0.994 with Harmony clusters when re-measured in a second environment,
+where one donor (HP1506401) was estimated at 1.9% and kept 0.984. The
+old and new code gave the same numbers there, and a third run (harmony
+2.0.5) gave 0.998 to 0.999 again, so the package versions behind the
+clustering, not Decant, account for the gap
+(<code>validation/BENCHMARK.md</code>, 1j and 1l). A tool that does
+nothing would score 1.0 here, so this control tests only that a tool
+does not over-correct. Together with 12.2 it shows that Decant is
+<strong>conservative</strong>.</p>
 </div>
 <div class="section level2">
 <h2 id="real-data-without-ground-truth-pbmc">12.5 Real data without ground truth: PBMC<a class="anchor" aria-label="anchor" href="#real-data-without-ground-truth-pbmc"></a>
