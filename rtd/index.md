@@ -86,7 +86,13 @@ were run on the same inputs.
 | Removal, two mixtures never used in design | **0.891** | 0.531 | 0.655 | 0.529 |
 | Retain, same mixtures | 0.9918 | **0.9945** | 0.9920 | 0.9931 |
 | Retain, hardest mixture seen (hgmm 10k) | 0.961 | **0.986** | not run here | not run here |
-| Retain, Smart-seq2 control with no ambient RNA | **0.998** | **0.998** | 0.952 | 0.989 |
+| Retain, Smart-seq2 control with no ambient RNA | **0.990–0.998**¹ | **0.998**² | 0.952 | 0.989 |
+
+¹ 0.998 in the original environment; 0.990 to 0.994 when re-measured in a
+second one, with the old and new code alike: the clustering packages'
+versions change it, not Decant. ² Not re-measured. Mixture results depend on
+clustering too: on hgmm 10k the default's removal was 0.573 in one
+environment and 0.811 in the other.
 
 **What this means in practice:**
 
@@ -112,8 +118,10 @@ were run on the same inputs.
   foreign signal, from its cap rule, not its gene-level call; part of that is
   counts too high to be ambient.
 - **Tiny clusters:** the one brain cluster where it applied had 9 cells, and
-  it called 17,543 genes absent there, which looks like a degenerate fit.
-  Avoid it on clusters of a few cells, or merge them first.
+  it called 17,543 genes absent there, which looks like a degenerate fit. A
+  guard now sends such clusters back to the `bayes_cell` rule; it works in
+  simulation (1- and 5-cell clusters) but has not yet been re-run on that
+  brain cluster. Until it has, merge clusters of a few cells first.
 
 - **Neither rule removes counts that cannot be ambient.** On real PBMC data
   both keep counts far above what ambient RNA could produce, which DecontX,

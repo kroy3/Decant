@@ -74,7 +74,19 @@ numbers are the paper's own, not a run here.
 | mixtures 1k, 5k, 10k v3 (seen in design): retain | 0.982 | **0.992** | 0.982 | 0.984 | not run |
 | mixtures 1k, 5k, 10k v3 (seen in design): **removal** | **0.862** | 0.444 | 0.679 | 0.637 | not run |
 | mixture 20k: retain / removal | not rerun | 0.989 / 0.616 | 0.992 / 0.345 | 0.983 / 0.722 | 0.996 / 0.729 |
-| Smart-seq2, no ambient RNA: retain | 0.998 | 0.998 | 0.989 | 0.952 | 0.797 |
+| Smart-seq2, no ambient RNA: retain | 0.990–0.998¹ | 0.998² | 0.989 | 0.952 | 0.797 |
+
+¹ 0.998 in the original environment; 0.990 (PCA clusters) and 0.994
+(Harmony clusters) when re-measured in a second one, with the old and new
+code alike. The difference comes from the clustering packages' versions, not
+from Decant (`validation/BENCHMARK.md`, 1j). ² Not re-measured in the second
+environment.
+
+**Mixture results also depend on clustering.** Re-run in the second
+environment, the default's removal on hgmm 10k was 0.811 against the 0.573
+recorded, and on hgmm 1k 0.912 against 0.935, again from different clusters,
+not different code. Read single-mixture numbers as accurate to a few points
+at best, and to much less on hgmm 10k.
 
 **On human/mouse mixtures the default removes the most ambient RNA of every
 tool run here, at a small cost in the cells' own signal. In real tissue
@@ -98,8 +110,10 @@ What it costs, against the previous default `bayes_cell`:
   foreign signal, from its cap rule, not its gene-level call; part of that is
   counts too high to be ambient.
 - **Tiny clusters:** the one brain cluster where it applied had 9 cells, and
-  it called 17,543 genes absent there, which looks like a degenerate fit.
-  Avoid it on clusters of a few cells, or merge them first.
+  it called 17,543 genes absent there, which looks like a degenerate fit. A
+  guard now sends such clusters back to the `bayes_cell` rule; it works in
+  simulation (1- and 5-cell clusters) but has not yet been re-run on that
+  brain cluster. Until it has, merge clusters of a few cells first.
 
 Use `correction = "bayes_cell"` when keeping every native count matters
 more than removing the soup. Results on further mixtures and the history
