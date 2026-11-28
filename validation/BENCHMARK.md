@@ -667,7 +667,8 @@ clusters no longer get the call; on hgmm 1k the guard changes nothing.
 
 **Not achieved, with the next step for each.**
 
-- *rho on hgmm 10k (development data).* Unchanged: median 0.0267 vs truth
+- *rho on hgmm 10k (development data).* (Third candidate: see 1m; not
+  tested on held-out data, because no held-out mixture collapses.) Unchanged: median 0.0267 vs truth
   0.0377, Spearman 0.66 here; 4 of 5 clusters borrow rho. A candidate that
   re-estimated each cluster's rho from the absence mixture's posterior-
   absent genes (count-weighted) moved hgmm 1k toward the truth (0.0045 to
@@ -813,6 +814,66 @@ Checks the pre-registration left out, run after the change:
   still has 9 informative genes and no absent call. Three NIH28 clusters
   that borrow rho now have more informative genes (OPC 485 -> 1,715,
   excitatory 97 -> 283, inhibitory 214 -> 641) and still no absent call.
+
+## 1m. Contamination level when the absent set collapses (pre-registered): not tested
+
+Pre-registration: `preregistration/rho_level_deep_start.md` (committed with
+the opt-in code before the judge mixtures were fetched). Scripts:
+`trace_rho_fixed_point.R` (diagnosis), `judge_rho_level.R`; results:
+`results/trace_rho_fixed_point_hgmm_10k_v3.csv`, `results/rho_level_judges*`.
+This was the third candidate for the low rho level (after 1f and 1j).
+
+**Mechanism (development data, hgmm 10k v3).** Pass 1 starts at the low
+decile of count / soup-expectation ratios over genes that expect less than
+one count at a realistic rho, so the decile is zeros and the start lands on
+`floor_rho` (0.005; truths 0.04 to 0.09). The overdispersion term needs 20
+absent genes with at least 50 expected counts and stays 0, so the test is
+Poisson. At 0.005 it rejects 97% of the truly absent, well-covered genes
+(6,362 of 6,547 in the largest cluster), and the fixed point, which can only
+drop genes above the current rho, falls to about 0.0005 with 1 to 6 genes.
+Four of five clusters then borrow 0.027 from a 104-cell cluster.
+
+**Candidate** (`start = "deep"`): re-run only a cluster whose absent set
+collapsed, from the low decile of genes deep enough to expect 5 counts at
+`floor_rho`; keep it only if not collapsed and rho <= `max_rho`. Variants
+tried in development, all recorded in the pre-registration: the deep start
+for every cluster made 6 of 11 PBMC clusters implausible (expressed genes
+enter the absent set; the max_rho cap hid it by borrowing); adding the deep
+genes' dispersion failed `gate_rho`'s stress setting. The fallback passed
+every guard in development and on hgmm 10k moved the median cluster error
+from -43% to -3.6% and per-cell MAE from 0.037 to 0.004 (hgmm 5k: -28% to
+-9%, 0.0175 to 0.0130; PBMC, Smart-seq2 and hidden-species tests
+identical).
+
+**Result on the five judges: identical output.** No cluster of hgmm_1k,
+hgmm_1k_v2, hgmm_6k, hgmm_12k or 10k_hgmm_3p_nextgem_Chromium_X collapses
+under the current code, so the candidate never runs there. As pre-stated:
+not tested on held-out data, not adopted. `start = "deep"` stays an opt-in
+whose only evidence is development data. `decant()` does not pass it
+through: compute rho with `estimate_rho_cluster(..., start = "deep")` and
+give it to `decant(rho = )`.
+
+| judge | cells | clusters | per-cell MAE | median cluster error | per-cell median rho / truth (error) | cells in clusters > 25% off |
+|---|---|---|---|---|---|---|
+| hgmm_1k | 1,014 | 3 | 0.0026 | -12.6% | 0.0144 / 0.0169 (-15%) | 0% |
+| hgmm_1k_v2 | 1,074 | 3 | 0.0047 | -15.3% | 0.0174 / 0.0195 (-10%) | 0% |
+| hgmm_6k | 6,649 | 4 | 0.0017 | -5.0% | 0.0285 / 0.0301 (-5%) | 0% |
+| hgmm_12k | 12,152 | 5 | 0.0119 | -2.4% | 0.0254 / 0.0362 (**-30%**) | **51%** |
+| 10k nextgem X | 9,090 | 6 | 0.0032 | -2.5% | 0.0197 / 0.0206 (-4.5%) | 0% |
+
+The median over clusters, the decision metric, weights every cluster
+equally; on hgmm 12k it hides that half the cells are 60 to 70% low.
+
+What this shows instead:
+- **The collapse was not seen on any held-out mixture** (only on hgmm 5k
+  and 10k v3). The level is close on four of the five (per-cell median 4.5
+  to 15% low, no cluster more than 25% off) and low on all five.
+- **A different failure, on hgmm 12k, covering half its cells:** two
+  clusters (4,739 and 1,425 cells, 51% of the cells) settle at 0.0089 and 0.0114 against 0.029 and 0.028 (-70%, -60%)
+  with 186 and 313 absent genes, not collapsed, so not low-power and not
+  borrowed. This candidate does not touch it, and hgmm 12k can no longer
+  judge a candidate aimed at it.
+- Per the stop rule, no further candidate is tuned on these mixtures.
 
 ## 2. Simulated data with ground truth
 

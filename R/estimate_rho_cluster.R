@@ -100,13 +100,19 @@
 #'   evidence-weighted rho of the other clusters (`borrowed = TRUE`).
 #'   `soup_mismatch = TRUE` means more than 5% of the soup was in genes no
 #'   cell contains; those genes are dropped, but the empties deserve a look.
+#' @param start how pass 1 starts when a cluster's absent set collapses.
+#'   `"low"` (default) keeps the low-decile start. `"deep"` (not adopted:
+#'   tested only on development data, `validation/BENCHMARK.md` 1m) re-runs such a
+#'   cluster from the low decile of genes deep enough to expect
+#'   `min_expected` counts at `floor_rho`, and keeps that fit only if its
+#'   absent set is not collapsed and its rho is at most `max_rho`.
 #' @export
 estimate_rho_cluster <- function(observed, soup, clusters, alpha = 0.01,
                                  min_absent_soup = 0.02, max_iter = 100, min_expected = 5,
                                  floor_rho = 0.005, overdispersed = TRUE, max_rho = 0.5,
                                  weak_cosine = 0.9, weak_kappa = 30, weak_ci_width = 0.05,
-                                 weak_rule = c("evidence", "any")) {
-  weak_rule <- match.arg(weak_rule)
+                                 weak_rule = c("evidence", "any"), start = c("low", "deep")) {
+  weak_rule <- match.arg(weak_rule); start <- match.arg(start)
   observed <- .as_counts(observed, "observed")
   N <- ncol(observed)
   if (length(clusters) != N) stop("length(clusters) must equal ncol(observed)", call. = FALSE)
@@ -153,6 +159,32 @@ estimate_rho_cluster <- function(observed, soup, clusters, alpha = 0.01,
       rho0 <- max(rho0, floor_rho)
       fit <- .absent_fixed_point(X, e, ok, rho0, alpha, max_iter, two_sided = FALSE, min_expected,
                                  overdispersed = overdispersed)
+      ## start = "deep": opt-in, not adopted (no held-out mixture collapses;
+      ## preregistration/rho_level_deep_start.md, BENCHMARK 1m).
+      ## The low decile above is taken over genes that expect < 1 count at a
+      ## realistic rho, so it is all zeros and rho0 lands on floor_rho. From
+      ## there a Poisson test (phi stays 0: the absent set never holds the 20
+      ## genes with >= 50 expected counts it needs) rejects the truly absent
+      ## genes, and the fixed point, which can only drop genes above the
+      ## current rho, spirals down (hgmm 10k, development: 0.005 -> 0.0005,
+      ## truth 0.04; BENCHMARK 1m). "deep" re-runs a cluster whose absent set
+      ## collapsed (absent soup share below min_absent_soup) from the low
+      ## decile of genes deep enough to expect min_expected counts even at
+      ## floor_rho, and keeps that fit only if its absent set is not
+      ## collapsed and its rho is plausible (<= max_rho). Used for every
+      ## cluster it pulled expressed genes into the absent set in real
+      ## tissue (PBMC 4k: 6 of 11 clusters above max_rho), and also giving
+      ## the test the deep genes' dispersion failed gate_rho's stress setting.
+      if (start == "deep" && sum(soup[fit$A]) < min_absent_soup) {
+        deep <- ok & floor_rho * e >= min_expected & X > 0
+        if (sum(deep) >= 50) {
+          lo_d <- deep & r <= stats::quantile(r[deep], 0.1)
+          rho_d <- max(sum(X[lo_d]) / sum(e[lo_d]), floor_rho)
+          fit_d <- .absent_fixed_point(X, e, ok, rho_d, alpha, max_iter, two_sided = FALSE, min_expected,
+                                       overdispersed = overdispersed)
+          if (sum(soup[fit_d$A]) >= min_absent_soup && fit_d$rho <= max_rho) { fit <- fit_d; rho0 <- rho_d }
+        }
+      }
       rho <- fit$rho; A <- fit$A; phi <- fit$phi
       ## two-sided variant, reported as a diagnostic only
       rho2 <- .absent_fixed_point(X, e, ok, rho0, alpha, max_iter, two_sided = TRUE)$rho

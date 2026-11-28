@@ -1,5 +1,15 @@
 # Decant (development version)
 
+* **`estimate_rho_cluster(start = "deep")`, opt-in, not adopted**
+  (pre-registered, BENCHMARK 1m). Re-runs a cluster whose absent-gene set
+  collapsed from genes deep enough to be counted. On hgmm 10k (development)
+  it moved the median cluster error from -43% to -4%, but none of the five
+  held-out mixtures has a collapsed cluster, so it was not tested there and
+  the default is unchanged. `decant()` does not pass `start` through; give
+  its result to `decant(rho = )`. Found on those mixtures: the level is
+  close on four (per-cell median 4.5 to 15% low), but on hgmm 12k half the
+  cells sit in two clusters 60 to 70% low that do not collapse.
+
 * **Per-cell rho in borrowed clusters is rescaled to the borrowed level**
   (pre-registered, BENCHMARK 1l). A cluster that borrows rho still shrank
   its cells toward its own few absent genes, and they drifted from the
