@@ -875,6 +875,45 @@ What this shows instead:
   judge a candidate aimed at it.
 - Per the stop rule, no further candidate is tuned on these mixtures.
 
+## 1n. First per-cell truth in tissue: kidney genotype mixture, rep1 (development)
+
+Protocol: `preregistration/kidney_genotype_protocol.md` (committed before
+any replicate was scored). Script: `validate_genotype_mixture.R`; results:
+`results/genotype_mixture_rep1_*`. Janssen et al. (2023): mouse kidney, CAST
+cells pooled with BL6/129 cells; per-cell truth from domesticus alleles in
+CAST cells. The truth counts all background (ambient RNA plus barcode
+swapping and chimeras), so ambient-only rho should sit **below** it. Clusters
+are the authors' cell types. rep1 is development; rep2 and rep3 are judges
+and have not been scored; nuc2 and nuc3 are a separate report.
+
+**The default overestimates about 2.5-fold.** 6,553 CAST cells scored:
+
+| | current (`start = "low"`) | `start = "deep"` (opt-in) |
+|---|---|---|
+| clusters borrowing rho | 11 of 12 | 10 of 12 |
+| median rho / median truth | 0.157 / 0.064 (**+145%**) | 0.207 / 0.064 (+222%) |
+| per-cell MAE | 0.094 | 0.130 |
+| median cluster error (worst) | +63% (+356%, podocytes) | +114% (+408%) |
+| scored cells in clusters > 25% off | 98% | 99% |
+
+Per cluster (current code): 11 of 12 clusters borrow 0.157 from the one
+that does not, MC (146 cells, own estimate 0.184 against a truth of 0.151,
+the second-highest of any cluster). Proximal tubule, 5,057 of the scored
+cells, gets 0.157 against 0.073. Three failures occur together:
+- **collapse** (as on hgmm 10k, 1m): PT, DCT, aLOH, Fib and Immune keep 1
+  to 6 absent genes;
+- **runaway**: CD_PC and Endo take more than 11,000 genes into the absent
+  set and exceed `max_rho` (implausible);
+- **thin soup cover**: CD_IC, CD_Trans and Podo have 2,000 to 4,000 absent
+  genes whose soup share is below `min_absent_soup`.
+
+The borrowed value comes from a single high-contamination cluster, so in
+this tissue borrowing raises rho well above the truth, the opposite of the
+hgmm mixtures. The deep start makes it worse and stays not adopted.
+
+Not yet known: whether rep2 and rep3 agree (unscored, kept as judges), and
+how much of the truth is non-ambient background.
+
 ## 2. Simulated data with ground truth
 
 `simulate_experiment()`, easy and stress settings, k-means clusters given to

@@ -12,9 +12,14 @@
 ## chimeras), while Decant models ambient only. The paper finds ambient is the
 ## majority, so expect Decant slightly BELOW truth on average, not above.
 ##
-## Run from the repo root:  Rscript validation/validate_genotype_mixture.R [replicate ...]
-## Needs network access to zenodo.org, or the zips unpacked under
-## validation/data/kidney/<replicate>/ by hand.
+## Protocol: preregistration/kidney_genotype_protocol.md. rep1 is development;
+## rep2 and rep3 are judges and are refused unless DECANT_KIDNEY_JUDGE=1 (set
+## only once a candidate and its rule are committed); nuc2 and nuc3 are a
+## separate secondary report.
+## Run from the repo root:
+##   Rscript validation/validate_genotype_mixture.R <replicate> [start]
+## `start` is passed to estimate_rho_cluster() ("low", the default, or "deep").
+## Needs zenodo.org, or validation/data/kidney/<replicate>/ unpacked by hand.
 
 if (requireNamespace("pkgload", quietly = TRUE)) pkgload::load_all(".", quiet = TRUE) else library(Decant)
 suppressPackageStartupMessages(library(Matrix))
@@ -23,23 +28,16 @@ RECORD <- "15006097"
 CACHE  <- file.path("validation", "data", "kidney")
 OUT    <- file.path("validation", "results")
 
-## ---- fetch: list the record's zips and unpack each into its own folder ----
-fetch_all <- function() {
+## ---- fetch one replicate (curl: R's download timeout truncates large files) ----
+fetch_rep <- function(rep) {
+  dir <- file.path(CACHE, rep)
+  if (dir.exists(dir) && length(list.files(dir, pattern = "raw_feature_bc_matrix\\.h5$", recursive = TRUE))) return(dir)
   dir.create(CACHE, showWarnings = FALSE, recursive = TRUE)
-  have <- list.dirs(CACHE, recursive = FALSE, full.names = FALSE)
-  if (length(have)) return(have)
-  meta <- jsonlite::fromJSON(sprintf("https://zenodo.org/api/records/%s", RECORD))
-  files <- meta$files
-  for (i in seq_len(nrow(files))) {
-    key <- files$key[i]; url <- files$links$self[i]
-    if (!grepl("\\.zip$", key)) next
-    rep <- sub("\\.zip$", "", key)
-    zip <- file.path(CACHE, key)
-    if (!file.exists(zip)) utils::download.file(url, zip, mode = "wb", quiet = TRUE)
-    utils::unzip(zip, exdir = file.path(CACHE, rep))
-    unlink(zip)
-  }
-  list.dirs(CACHE, recursive = FALSE, full.names = FALSE)
+  zip <- file.path(CACHE, paste0(rep, ".zip"))
+  url <- sprintf("https://zenodo.org/api/records/%s/files/%s.zip/content", RECORD, rep)
+  if (!file.exists(zip)) stopifnot(system2("curl", c("-sL", "--retry", "4", "-o", shQuote(zip), shQuote(url))) == 0)
+  utils::unzip(zip, exdir = CACHE); unlink(zip)
+  dir
 }
 
 find1 <- function(dir, pattern) {
@@ -53,17 +51,8 @@ find1 <- function(dir, pattern) {
 core <- function(x) sub(".*([ACGT]{16}).*", "\\1", x)
 
 read_truth <- function(path) {
-  x <- readRDS(path)
-  if (is.numeric(x) && !is.null(names(x))) return(stats::setNames(x, core(names(x))))
-  x <- as.data.frame(x)
-  bc <- names(x)[vapply(x, function(v) is.character(v) && mean(grepl("[ACGT]{16}", v)) > 0.9, NA)]
-  bc <- if (length(bc)) x[[bc[1]]] else rownames(x)
-  num <- names(x)[vapply(x, is.numeric, NA)]
-  pick <- grep("cont|rho|binom|frac", num, ignore.case = TRUE, value = TRUE)
-  pick <- if (length(pick)) pick[1] else num[1]
-  if (is.null(pick) || is.na(pick)) stop("no numeric contamination column in ", path, call. = FALSE)
-  message("    truth column: ", pick, " (", nrow(x), " cells)")
-  stats::setNames(x[[pick]], core(bc))
+  x <- as.data.frame(readRDS(path))
+  stats::setNames(x$contPerCell_binom, core(x$cell))
 }
 
 read_clusters <- function(path) {
@@ -71,52 +60,56 @@ read_clusters <- function(path) {
   md <- obj@meta.data
   col <- intersect(c("celltype", "cell_type", "CellType", "seurat_clusters"), names(md))
   cl <- if (length(col)) md[[col[1]]] else as.character(SeuratObject::Idents(obj))
-  message("    clusters from: ", if (length(col)) col[1] else "Idents", " (",
-          length(unique(cl)), " groups)")
+  message("    clusters from: ", if (length(col)) col[1] else "Idents", " (", length(unique(cl)), " groups)")
   stats::setNames(as.character(cl), core(colnames(obj)))
 }
 
-## ---- one replicate ----
-run_rep <- function(rep) {
-  dir <- file.path(CACHE, rep)
-  message("== ", rep)
+## ---- one replicate: pre-registered metrics ----
+run_rep <- function(rep, start = "low") {
+  dir <- fetch_rep(rep)
+  message("== ", rep, " (start = ", start, ")")
   raw <- Seurat::Read10X_h5(find1(dir, "raw_feature_bc_matrix\\.h5$"))
   if (is.list(raw)) raw <- raw[["Gene Expression"]]
   colnames(raw) <- core(colnames(raw))
-  truth <- read_truth(find1(dir, "perCell.*CAST.*\\.RDS$"))
+  truth <- read_truth(find1(dir, "perCell_noMito_CAST_binom\\.RDS$"))
   cl_all <- read_clusters(find1(dir, "^seurat\\.RDS$"))
-
-  ## Decant sees every called cell (all strains), clustered as in the paper
   cells <- intersect(names(cl_all), colnames(raw))
-  sp <- split_droplets(raw, cells = cells)
-  res <- suppressWarnings(decant(sp$cells, sp$empties, clusters = cl_all[colnames(sp$cells)]))
-  est <- stats::setNames(res$rho, colnames(sp$cells))
-
-  ## score on CAST cells, where truth exists
-  common <- intersect(names(truth), names(est))
-  t <- truth[common]; e <- est[common]
-  ok <- is.finite(t) & is.finite(e); t <- t[ok]; e <- e[ok]
-  cl <- cl_all[names(t)]
-  per_cl <- stats::aggregate(cbind(truth = t, decant = e) ~ cluster,
-                             data.frame(t, e, cluster = cl), stats::median)
-  data.frame(replicate = rep, n_cells = length(t),
-             truth_median = stats::median(t), decant_median = stats::median(e),
-             ratio = stats::median(e) / stats::median(t),
-             mae = mean(abs(e - t)),
-             spearman_cell = suppressWarnings(stats::cor(e, t, method = "spearman")),
-             spearman_cluster = suppressWarnings(stats::cor(per_cl$decant, per_cl$truth,
-                                                            method = "spearman")),
-             soup_mismatch = isTRUE(res$soup_mismatch))
+  sp <- split_droplets(raw, cells = cells); rm(raw); invisible(gc())
+  X <- sp$cells; cl <- cl_all[colnames(X)]
+  soup <- ambient_global(sp$empties)
+  r <- suppressWarnings(estimate_rho_cluster(X, soup, cl, start = start))
+  d <- attr(r, "clusters"); est <- stats::setNames(as.numeric(r), colnames(X)); tot <- Matrix::colSums(X)
+  common <- intersect(names(truth), names(est)); common <- common[is.finite(truth[common])]
+  t <- truth[common]; e <- est[common]; k <- cl[common]; w <- tot[common]
+  per <- do.call(rbind, lapply(split(seq_along(t), k), function(j) data.frame(
+    cluster = k[j[1]], scored_cells = length(j), rho = sum(e[j] * w[j]) / sum(w[j]),
+    truth = sum(t[j] * w[j]) / sum(w[j]))))
+  per$rel_err <- (per$rho - per$truth) / per$truth
+  per <- merge(per, d[, c("cluster", "n_cells", "n_absent_genes", "low_power", "implausible", "borrowed")],
+               by = "cluster", all.x = TRUE)
+  per$replicate <- rep; per$start <- start
+  summ <- data.frame(replicate = rep, start = start, scored_cells = length(t), clusters = nrow(d),
+    borrowed = sum(d$borrowed), low_power = sum(d$low_power),
+    mae = mean(abs(e - t)), median_err = (stats::median(e) - stats::median(t)) / stats::median(t),
+    median_rho = stats::median(e), median_truth = stats::median(t),
+    median_cluster_rel_err = stats::median(per$rel_err), worst_cluster_rel_err = per$rel_err[which.max(abs(per$rel_err))],
+    share_cells_over_25pct = sum(per$scored_cells[abs(per$rel_err) > 0.25]) / length(t),
+    per_cell_sd = stats::sd(e), spearman = suppressWarnings(stats::cor(e, t, method = "spearman")))
+  list(summary = summ, clusters = per)
 }
 
-main <- function(reps) {
-  avail <- fetch_all()
-  if (!length(reps)) reps <- avail
+main <- function(args) {
+  if (!length(args)) stop("name one replicate (rep1 is development; see the protocol)", call. = FALSE)
+  rep <- args[1]; start <- if (length(args) >= 2) args[2] else "low"
+  if (rep %in% c("rep2", "rep3") && Sys.getenv("DECANT_KIDNEY_JUDGE") != "1")
+    stop(rep, " is a judge: set DECANT_KIDNEY_JUDGE=1 only after a candidate is pre-registered", call. = FALSE)
+  out <- run_rep(rep, start)
   dir.create(OUT, showWarnings = FALSE, recursive = TRUE)
-  tab <- do.call(rbind, lapply(reps, run_rep))
-  print(tab, digits = 3, row.names = FALSE)
-  utils::write.csv(tab, file.path(OUT, "genotype_mixture.csv"), row.names = FALSE)
-  invisible(tab)
+  tag <- sprintf("%s_%s", rep, start)
+  utils::write.csv(out$summary, file.path(OUT, sprintf("genotype_mixture_%s.csv", tag)), row.names = FALSE)
+  utils::write.csv(out$clusters, file.path(OUT, sprintf("genotype_mixture_%s_clusters.csv", tag)), row.names = FALSE)
+  print(out$summary, digits = 3, row.names = FALSE); print(out$clusters, digits = 3, row.names = FALSE)
+  invisible(out)
 }
 
 if (sys.nframe() == 0L) main(commandArgs(trailingOnly = TRUE))
