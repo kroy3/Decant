@@ -967,7 +967,9 @@ in every replicate, so the truth is scored directly (protocol, amendment 1).
 any of this was run. Per the stop rule the candidate is not pre-registered
 for the judges, rep2 and rep3 stay unscored, and no further variant is
 tried on rep1. `collapse_fallback = "two_sided"` stays an opt-in, labelled
-as not adopted. On rep1 it brings PT, 77% of the scored cells, from 0.120
+as not adopted. *Maintainer decision afterwards: the guard is kept, the
+kidney overestimate stays a documented limit (README, Limits), and rep2 and
+rep3 stay unscored for a future candidate.* On rep1 it brings PT, 77% of the scored cells, from 0.120
 to 0.064 against 0.066, but it was never tested on held-out data and it
 raises rho on a sample with no ambient RNA.
 

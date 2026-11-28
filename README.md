@@ -230,11 +230,20 @@ subset(res, ambient_driven)   # hits a standard pipeline reports that the soup e
 
 ## Limits
 
-- Ground truth so far is four human/mouse mixtures and one negative control,
-  all from cell lines. On the 10k mixture Decant underestimates contamination
-  (0.021 against 0.062) and ranks cells poorly; DecontX does better there.
-  The genotype mixture and the paper's medium- and high-complexity datasets
-  are not yet run.
+- **The contamination estimate is far off in kidney**, the one tissue with a
+  per-cell truth so far (a genotype mixture, one development replicate;
+  `validation/BENCHMARK.md` 1n): the median is 89% too high, most cell
+  types borrow rho from one cluster, and low-mitochondria types come out too
+  low. A fix that brought the median to the truth there raised rho on a
+  sample with no ambient RNA and was not adopted. In tissue like this,
+  supply `rho` from another method (CellBender estimated it best in the
+  dataset's own paper) or treat the estimate with caution.
+- Other ground truth is human/mouse cell-line mixtures and one negative
+  control. On five held-out mixtures the estimate is within 4 to 15% at the
+  median, but on hgmm 12k half the cells sit in two clusters 60 to 70% low,
+  and on hgmm 10k most clusters collapse and borrow a value 29 to 43% low
+  (BENCHMARK 1m). The paper's medium- and high-complexity datasets are not
+  yet run.
 - When the soup resembles the cells (a single cell type), contamination
   cannot be estimated from expression. Decant then warns and asks for `rho`;
   the number it reports in that case is not reliable.
