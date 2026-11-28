@@ -75,7 +75,8 @@
 <span>  weak_cosine <span class="op">=</span> <span class="fl">0.9</span>,</span>
 <span>  weak_kappa <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>  weak_ci_width <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  weak_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"evidence"</span>, <span class="st">"any"</span><span class="op">)</span></span>
+<span>  weak_rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"evidence"</span>, <span class="st">"any"</span><span class="op">)</span>,</span>
+<span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"deep"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -170,6 +171,15 @@ almost no absent genes, or an implausible own estimate). "any": also
 when it is <code>collinear</code>. A collinear cluster whose absent genes still
 cover enough soup is usually estimated well, so "any" raises false
 alarms on soup-dominant cell types.</p></dd>
+
+
+<dt id="arg-start">start<a class="anchor" aria-label="anchor" href="#arg-start"></a></dt>
+<dd><p>how pass 1 starts when a cluster's absent set collapses.
+<code>"low"</code> (default) keeps the low-decile start. <code>"deep"</code> (not adopted:
+tested only on development data, <code>validation/BENCHMARK.md</code> 1m) re-runs such a
+cluster from the low decile of genes deep enough to expect
+<code>min_expected</code> counts at <code>floor_rho</code>, and keeps that fit only if its
+absent set is not collapsed and its rho is at most <code>max_rho</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

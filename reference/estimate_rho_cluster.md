@@ -19,7 +19,8 @@ estimate_rho_cluster(
   weak_cosine = 0.9,
   weak_kappa = 30,
   weak_ci_width = 0.05,
-  weak_rule = c("evidence", "any")
+  weak_rule = c("evidence", "any"),
+  start = c("low", "deep")
 )
 ```
 
@@ -112,6 +113,15 @@ estimate_rho_cluster(
   `collinear`. A collinear cluster whose absent genes still cover enough
   soup is usually estimated well, so "any" raises false alarms on
   soup-dominant cell types.
+
+- start:
+
+  how pass 1 starts when a cluster's absent set collapses. `"low"`
+  (default) keeps the low-decile start. `"deep"` (not adopted: tested
+  only on development data, `validation/BENCHMARK.md` 1m) re-runs such a
+  cluster from the low decile of genes deep enough to expect
+  `min_expected` counts at `floor_rho`, and keeps that fit only if its
+  absent set is not collapsed and its rho is at most `max_rho`.
 
 ## Value
 
