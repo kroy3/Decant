@@ -1,5 +1,11 @@
 # Decant (development version)
 
+* **First per-cell contamination truth in tissue: the default overestimates
+  about 2.5-fold** (BENCHMARK 1n, kidney genotype mixture, development
+  replicate). Median rho 0.157 against a truth of 0.064, which itself
+  includes non-ambient background; 11 of 12 cell types borrow rho from one
+  high-contamination cluster. Two replicates are held back to judge a fix.
+
 * **`estimate_rho_cluster(start = "deep")`, opt-in, not adopted**
   (pre-registered, BENCHMARK 1m). Re-runs a cluster whose absent-gene set
   collapsed from genes deep enough to be counted. On hgmm 10k (development)
