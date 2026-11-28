@@ -648,7 +648,17 @@ gives 0.998 in both runs.
 The 1k and 10k differences come from the Seurat clusters, not the code
 (the commit before the tiny-cluster guard gives the same 1k numbers here).
 On hgmm 10k they are large, so results on this mixture depend strongly on
-clustering. DecontX could not be run here (decontX 1.0.0 and celda 1.18.2
+clustering.
+
+*Correction (added later).* The "recorded" column is
+`results/removal_heldout_bayes_absent.csv`, written at e341e7a, before the
+hybrid cap of 1h. It is not the version the README's v3 row (retain 0.982,
+removal 0.862, which implies about 0.79 on hgmm 10k) was measured with. The
+comparison therefore mixes code versions, and the 10k gap (0.573 against
+0.811) is not evidence that clustering moves the result. The same holds
+for 1k: the check above ran two versions in this environment, not one
+version in both. Neither gap can be attributed to clustering until one
+version is run in both environments. DecontX could not be run here (decontX 1.0.0 and celda 1.18.2
 both fail inside a dependency on R 4.3); the recorded DecontX numbers stand.
 
 **Tiny-cluster guard.** The 9-cell brain cluster of 1i was not re-run (the
@@ -670,12 +680,9 @@ clusters no longer get the call; on hgmm 1k the guard changes nothing.
   set) is the formula the species-mixture truth is computed with; it may be
   offered as an opt-in like `allelic`, but no hgmm result may be claimed
   from it.
-- *Borrowed clusters' per-cell rho* can run high (simulation: cluster mean
-  0.26 against borrowed 0.101, truth 0.103), because per-cell shrinkage
-  still uses the cluster's few absent genes. Skipping it would flatten the
-  only within-cluster ranking on hgmm 10k. Candidate: rescale each borrowed
-  cluster's per-cell posteriors to the borrowed level; judge on the
-  collinear simulation and the checks above.
+- *Borrowed clusters' per-cell rho* could run high (simulation: cluster
+  mean 0.26 against borrowed 0.101, truth 0.103). Done: rescaled to the
+  borrowed level, pre-registered and adopted; see 1l.
 - *PBMC ambient-compatible removal >= 0.97* (Objective B): not met (94.7 /
   95.3 / 87.5%). The criterion must keep the incompatible (doublet-level)
   removal at or below 12.7 / 16.1 / 32.1%; DecontX's 100% comes from
@@ -685,6 +692,127 @@ clusters no longer get the call; on hgmm 1k the guard changes nothing.
   E): not started. For E, the simulation design and the power / FDR bars
   must be committed to `preregistration/` before measuring, since a power
   target can be met by choosing the simulator.
+
+## 1k. The tiny-cluster guard on the brain cluster it targets
+
+Script: `check_tiny_cluster_guard_brain.R`; results:
+`results/tiny_cluster_guard_brain_*.csv` (re-run after 1l; only the
+informative-gene counts of three borrowing NIH28 clusters changed). Same six GSE272082 libraries,
+cells, empties and fixed marker labels as 1i, current code, the two Decant
+rules only. Run in the second environment of 1j. Labels here come from a
+fixed marker recipe, not from clustering, so they do not depend on package
+versions.
+
+For every library and label the absence call was evaluated three ways. Only
+one cluster ever had genes called absent:
+
+| library | cluster | cells | informative genes | absent, 1i code | absent, guard | absent, guard + cap |
+|---|---|---|---|---|---|---|
+| NIH28 | microglia | 9 | 9 | 17,543 | 0 | 0 |
+
+The 1i code path still reproduces the degenerate fit exactly (17,543 genes).
+The information guard (50 genes with at least 5 expected ambient counts)
+stops it. The degeneracy cap could not have: it compares a cluster with the
+other clusters whose call applied, and in NIH28 there were none. Run
+through `decant()` itself, the 9 microglia cells keep 33,483 counts with
+`bayes_absent` and 33,492 with `bayes_cell` (raw 34,024; largest entry
+difference 0.78), so the call no longer applies there.
+
+Mean over the six libraries (current code):
+
+| type | method | foreign removed | native removed | doublet-level kept |
+|---|---|---|---|---|
+| microglia | bayes_absent | 0.0921 | 0.0034 | 0.988 |
+| microglia | bayes_cell | 0.0909 | 0.0034 | 0.996 |
+| oligodendrocyte | bayes_absent | 0.3459 | 0.0390 | 0.815 |
+| oligodendrocyte | bayes_cell | 0.3193 | 0.0390 | 0.902 |
+| astrocyte | bayes_absent | 0.3263 | 0.0214 | 0.834 |
+| astrocyte | bayes_cell | 0.2993 | 0.0214 | 0.900 |
+
+The microglia figures are those of 1i (0.092 against 0.091). The NIH28
+microglia cluster is below the 20-cell scoring floor, so the means cannot
+show the guard. The pre-registered outcome, no gain, is unchanged. Note the
+doublet-level column: the default keeps fewer of the counts too high to be
+ambient in oligodendrocytes and astrocytes (0.815 and 0.834 against 0.902
+and 0.900). This is the cap rule's extra removal of 1i, and part of it is
+counts that are not ambient.
+
+## 1l. Per-cell rho in clusters that borrow rho (pre-registered)
+
+Pre-registration: `preregistration/borrowed_percell_rho.md`, committed
+before the hgmm data were downloaded for this question. Script:
+`check_borrowed_percell_rho.R`; results: `results/borrowed_percell_rho_*`
+(before the change; `*_after_change*` re-run with it: current = rescale).
+Second environment of 1j.
+
+**The simulation predicted the wrong candidate.** In the simulation where
+one type dominates the soup, per-cell rho inside a borrowed cluster had a
+Spearman of 0.02 with the truth (0.99 in the other clusters), so a flat
+value did best. On hgmm, with a per-cell truth from cross-species reads,
+the ranking inside borrowed clusters is real:
+
+| mixture | borrowed cluster | cells | borrowed rho | truth mean | current mean | within-cluster Spearman | MAE current / rescale / flat |
+|---|---|---|---|---|---|---|---|
+| hgmm 5k (judge) | 2 | 621 | 0.0206 | 0.065 | 0.0139 | 0.56 | 0.0514 / **0.0428** / 0.0451 |
+| hgmm 10k | 0 | 5,116 | 0.0268 | 0.053 | 0.0267 | 0.77 | 0.0266 / 0.0265 / 0.0265 |
+| hgmm 10k | 1 | 3,661 | 0.0268 | 0.044 | 0.0267 | 0.49 | 0.0224 / 0.0224 / 0.0225 |
+| hgmm 10k | 2 | 1,628 | 0.0268 | 0.130 | 0.0267 | 0.87 | 0.1036 / 0.1036 / 0.1036 |
+| hgmm 10k | 3 | 190 | 0.0268 | 0.047 | 0.0267 | 0.74 | 0.0227 / 0.0226 / 0.0226 |
+
+hgmm 1k has no borrowed cluster. The rule (S = 0.56 >= 0.3) chose
+**rescale**: each borrowed cluster's per-cell values are scaled so their
+UMI-weighted mean is the borrowed rho. On the judge, mean absolute error
+over borrowed cells fell from 0.0514 to 0.0428 and the all-cell Spearman
+rose from 0.485 to 0.565 (pass, pass). `gate_rho()` passes, the test suite
+passes, and PBMC 4k median rho is 0.0668 (previous code 0.0668; pass).
+Adopted.
+
+What it does not do:
+- **It does not fix the level.** The 5k gain is mostly the borrowed
+  cluster's mean moving from 0.0139 up to the borrowed 0.0206; the truth
+  there is 0.065, about 3x higher. The borrowed level itself is too low,
+  the open rho objective of 1j.
+- **The judge is one cluster of 621 cells.**
+- **hgmm 10k all-cell Spearman fell from 0.661 to 0.399** (reported, not
+  judged: development data). Rescaling cannot change a within-cluster
+  ranking (within-cluster Spearman 0.686 before and after); the drop is all
+  between clusters. On 10k the scale factors are 1.0005 to 1.0045 and the
+  per-cell spread inside each cluster is about 1e-5: every estimate is
+  0.0267 +/- 0.0003. The cluster means differed by about 4e-5 before, in an
+  order that matched the truth (Spearman 0.80 over 5 clusters), and are
+  equal after. A real but negligible signal was lost. This also means
+  1j's "Spearman 0.66" on hgmm 10k rests on differences of order 1e-5 and
+  is not evidence of useful per-cell estimates.
+
+Effect on corrected counts (default `bayes_absent`, reported, not gated):
+- hgmm 5k held-out: retain 0.9874 -> 0.9873, removal 0.8618 -> 0.8629;
+  hgmm 10k: unchanged (0.9609 / 0.8110 -> 0.8111).
+- PBMC 4k: one borrowed cluster moved (cluster 9, MNP, 70 cells: its cells
+  averaged 0.108 UMI-weighted against a borrowed 0.067, one at 0.90; now
+  0.067, maximum 0.56). Ambient-compatible foreign counts removed 94.7 /
+  95.3 / 87.5% -> 94.3 / 95.3 / 86.6% (immunoglobulin / monocyte / NK);
+  doublet-level counts removed 12.7 / 16.1 / 32.1% -> 12.0 / 16.1 / 25.4%;
+  monocyte native markers lost 4.7% -> 4.5%. Fewer counts that cannot be
+  ambient are removed, and slightly fewer that can; Objective B (>= 0.97)
+  is a little further away.
+
+Checks the pre-registration left out, run after the change:
+- **The pre-registration narrowed 1j's list.** 1j asked that any rho
+  candidate also keep Smart-seq2 rho no higher than the previous code;
+  `borrowed_percell_rho.md` did not list it. Run here with both versions
+  (Harmony clusters, harmony 2.0.5): mean retain 0.998 (previous) and 0.999
+  (rescale), mean rho 0.00195 and 0.00174 (lower: pass). Results:
+  `results/negative_control_scores*_1l.csv`. In this run the previous code
+  gives 0.998, not the 0.994 of 1j, with the same R and Seurat versions:
+  the negative control moves with the clustering packages, as 1j said, in
+  both directions.
+- **CI's falsification gates** (`scripts/run_falsification_gates.R`) pass
+  with both versions; mean L1 of the correction rules is unchanged at
+  three decimals (default `bayes_absent` 0.063, lowest).
+- **Brain (1k) re-run with the rescale:** identical means; NIH28 microglia
+  still has 9 informative genes and no absent call. Three NIH28 clusters
+  that borrow rho now have more informative genes (OPC 485 -> 1,715,
+  excitatory 97 -> 283, inhibitory 214 -> 641) and still no absent call.
 
 ## 2. Simulated data with ground truth
 
