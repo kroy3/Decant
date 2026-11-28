@@ -106,13 +106,19 @@
 #'   cluster from the low decile of genes deep enough to expect
 #'   `min_expected` counts at `floor_rho`, and keeps that fit only if its
 #'   absent set is not collapsed and its rho is at most `max_rho`.
+#' @param collapse_fallback `"none"` (default) or `"two_sided"` (not
+#'   adopted: it failed the Smart-seq2 guard in development,
+#'   `validation/BENCHMARK.md` 1n, and was never judged on held-out data): a cluster
+#'   whose one-sided absent set collapsed is re-fitted with the two-sided
+#'   fixed point, kept only if not collapsed and at most `max_rho`.
 #' @export
 estimate_rho_cluster <- function(observed, soup, clusters, alpha = 0.01,
                                  min_absent_soup = 0.02, max_iter = 100, min_expected = 5,
                                  floor_rho = 0.005, overdispersed = TRUE, max_rho = 0.5,
                                  weak_cosine = 0.9, weak_kappa = 30, weak_ci_width = 0.05,
-                                 weak_rule = c("evidence", "any"), start = c("low", "deep")) {
-  weak_rule <- match.arg(weak_rule); start <- match.arg(start)
+                                 weak_rule = c("evidence", "any"), start = c("low", "deep"),
+                                 collapse_fallback = c("none", "two_sided")) {
+  weak_rule <- match.arg(weak_rule); start <- match.arg(start); collapse_fallback <- match.arg(collapse_fallback)
   observed <- .as_counts(observed, "observed")
   N <- ncol(observed)
   if (length(clusters) != N) stop("length(clusters) must equal ncol(observed)", call. = FALSE)
@@ -186,8 +192,22 @@ estimate_rho_cluster <- function(observed, soup, clusters, alpha = 0.01,
         }
       }
       rho <- fit$rho; A <- fit$A; phi <- fit$phi
-      ## two-sided variant, reported as a diagnostic only
-      rho2 <- .absent_fixed_point(X, e, ok, rho0, alpha, max_iter, two_sided = TRUE)$rho
+      ## two-sided variant: a diagnostic, and with collapse_fallback =
+      ## "two_sided" (opt-in, not adopted: fails the Smart-seq2 guard; BENCHMARK
+      ## 1n) the fit of a cluster whose one-sided absent set collapsed. The
+      ## one-sided fit only drops genes above the current rho, so genes far
+      ## below the soup expectation keep pulling it down (kidney rep1,
+      ## development: clusters starting near the truth fall to ~0; BENCHMARK
+      ## 1n). The two-sided fit also drops genes significantly below; it is
+      ## biased up when zero counts are informative (gate_rho stress: +0.03 at
+      ## a true rho of 0), so it is used only after a collapse, and kept only
+      ## if its own absent set is not collapsed and its rho <= max_rho.
+      fit2 <- .absent_fixed_point(X, e, ok, rho0, alpha, max_iter, two_sided = TRUE)
+      rho2 <- fit2$rho
+      if (collapse_fallback == "two_sided" && sum(soup[A]) < min_absent_soup &&
+          sum(soup[fit2$A]) >= min_absent_soup && fit2$rho <= max_rho) {
+        rho <- fit2$rho; A <- fit2$A; phi <- fit2$phi
+      }
     }
     absent[[i]] <- which(A)
     SA <- sum(soup[absent[[i]]])

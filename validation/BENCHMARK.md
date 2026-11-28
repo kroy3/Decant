@@ -886,7 +886,15 @@ swapping and chimeras), so ambient-only rho should sit **below** it. Clusters
 are the authors' cell types. rep1 is development; rep2 and rep3 are judges
 and have not been scored; nuc2 and nuc3 are a separate report.
 
-**The default overestimates about 2.5-fold.** 6,553 CAST cells scored:
+**The default is far off.** 6,553 CAST cells scored. *Correction (added
+later): the table below compares rho as a share of all UMIs with a truth that
+is a share of non-mitochondrial reads (`noMito`); mitochondrial transcripts
+are 54% of the soup and 44% of the cells' UMIs here. On the matched scale,
+rho_nm = rho x (1 - soup mito share) x UMIs / non-mito UMIs, the current
+code's median is 0.121 against 0.064 (+89%, not +145%), per-cell MAE 0.078,
+median cluster error +68%; 98% of scored cells are still in clusters more
+than 25% off, and the low-mitochondria types (Fib -34%, Immune -52%, MC
+-21%) are below their truth.* All-UMI scale:
 
 | | current (`start = "low"`) | `start = "deep"` (opt-in) |
 |---|---|---|
@@ -911,8 +919,57 @@ The borrowed value comes from a single high-contamination cluster, so in
 this tissue borrowing raises rho well above the truth, the opposite of the
 hgmm mixtures. The deep start makes it worse and stays not adopted.
 
-Not yet known: whether rep2 and rep3 agree (unscored, kept as judges), and
-how much of the truth is non-ambient background.
+Not yet known: whether rep2 and rep3 agree (unscored, kept as judges).
+
+**Development on rep1: one bounded candidate, stopped at a guard.**
+Scripts: `validation/dev_kidney/` (rep1 only; a development copy of the
+estimator for the variants never put in `R/`). The paper (Janssen et al.
+2023, Europe PMC PMC10278251) puts barcode swapping below 10% of background
+in every replicate, so the truth is scored directly (protocol, amendment 1).
+
+- *Mechanism.* Own (pre-borrowing) fits on non-mitochondrial genes: clusters
+  that start near their truth (CD_IC 0.036, CD_Trans 0.053, Endo 0.059
+  against 0.062, 0.048, 0.089) slide to about 0. The dispersion term stays 0
+  (never 20 absent genes with 50 or more expected counts), and the
+  one-sided fixed point keeps genes far below the soup expectation (102 of
+  3,258 well-covered genes in CD_IC sit below a quarter of the truth) while
+  dropping those above. A group of genes at the truth exists in every
+  cluster (genes within 2x of it carry 4 to 23% of the soup).
+- *Mitochondrial genes excluded from estimation:* -88% (estimates collapse
+  lower; mito is 54% of the soup but removing it does not stop the slide).
+- *Dispersion floor* when the absent set cannot estimate its own (0.05 to
+  0.4): no stable value. Each either collapses or runs away (+150 to +650%);
+  `gate_rho` fails for floors >= 0.1 (stress, low rho runs high).
+- *Two-sided fit as the estimator:* close in epithelial clusters (CD_IC
+  0.066/0.062, DCT 0.089/0.094, Endo 0.107/0.089) and about +10% on all eight
+  hgmm mixtures (hgmm 10k: -43% to +13% median cluster error), but small
+  clusters run away (kidney Fib/Immune/MC 2 to 4.6x) and it **fails
+  `gate_rho`** (stress: a true rho of 0 gives 0.026; it drops zero-count
+  genes once rho * e > ~4.6, the evidence that rho is small).
+- *Candidate: two-sided fit only for clusters whose one-sided absent set
+  collapsed* (kept if not collapsed and <= max_rho; `collapse_fallback =
+  "two_sided"`, opt-in). Development results:
+
+| check | current | fallback | bar |
+|---|---|---|---|
+| kidney rep1 median rho / truth | 0.121 / 0.064 (+89%) | 0.064 / 0.064 (0%) | |
+| kidney rep1 per-cell MAE | 0.078 | 0.054 | |
+| kidney rep1 cells in clusters > 25% off | 98% | 7% | |
+| kidney rep1 Fib / Immune / Endo | 0.091 / 0.094 / 0.082 | 0.048 / 0.050 / 0.043 (truth 0.138 / 0.197 / 0.089) | |
+| `gate_rho`, tests | pass | pass | pass |
+| PBMC 4k | median 0.0668 | identical, every cluster | 0.05 to 0.08 |
+| hidden-species tests | warn | warn | warn |
+| hgmm 10k / 5k cluster error (regression guards) | -43% / -28% | +5% / -9% | no regression |
+| other six hgmm mixtures | | unchanged | no regression |
+| **Smart-seq2 mean rho (truth 0)** | **0.00174** | **0.00619** (retain 0.999 -> 0.995) | **no higher than current** |
+
+**It fails the Smart-seq2 guard**, which the protocol made binding before
+any of this was run. Per the stop rule the candidate is not pre-registered
+for the judges, rep2 and rep3 stay unscored, and no further variant is
+tried on rep1. `collapse_fallback = "two_sided"` stays an opt-in, labelled
+as not adopted. On rep1 it brings PT, 77% of the scored cells, from 0.120
+to 0.064 against 0.066, but it was never tested on held-out data and it
+raises rho on a sample with no ambient RNA.
 
 ## 2. Simulated data with ground truth
 

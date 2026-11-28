@@ -78,7 +78,11 @@ run_rep <- function(rep, start = "low") {
   X <- sp$cells; cl <- cl_all[colnames(X)]
   soup <- ambient_global(sp$empties)
   r <- suppressWarnings(estimate_rho_cluster(X, soup, cl, start = start))
-  d <- attr(r, "clusters"); est <- stats::setNames(as.numeric(r), colnames(X)); tot <- Matrix::colSums(X)
+  d <- attr(r, "clusters"); est <- stats::setNames(as.numeric(r), colnames(X))
+  ## on the truth's scale (share of non-mitochondrial reads; protocol, amendment 1)
+  mt <- grepl("^mt-", rownames(X), ignore.case = TRUE)
+  tot_all <- Matrix::colSums(X); tot <- Matrix::colSums(X[!mt, , drop = FALSE])
+  est <- est * (1 - sum(soup[mt])) * tot_all / pmax(tot, 1)
   common <- intersect(names(truth), names(est)); common <- common[is.finite(truth[common])]
   t <- truth[common]; e <- est[common]; k <- cl[common]; w <- tot[common]
   per <- do.call(rbind, lapply(split(seq_along(t), k), function(j) data.frame(
