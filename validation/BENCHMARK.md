@@ -680,12 +680,9 @@ clusters no longer get the call; on hgmm 1k the guard changes nothing.
   set) is the formula the species-mixture truth is computed with; it may be
   offered as an opt-in like `allelic`, but no hgmm result may be claimed
   from it.
-- *Borrowed clusters' per-cell rho* can run high (simulation: cluster mean
-  0.26 against borrowed 0.101, truth 0.103), because per-cell shrinkage
-  still uses the cluster's few absent genes. Skipping it would flatten the
-  only within-cluster ranking on hgmm 10k. Candidate: rescale each borrowed
-  cluster's per-cell posteriors to the borrowed level; judge on the
-  collinear simulation and the checks above.
+- *Borrowed clusters' per-cell rho* could run high (simulation: cluster
+  mean 0.26 against borrowed 0.101, truth 0.103). Done: rescaled to the
+  borrowed level, pre-registered and adopted; see 1l.
 - *PBMC ambient-compatible removal >= 0.97* (Objective B): not met (94.7 /
   95.3 / 87.5%). The criterion must keep the incompatible (doublet-level)
   removal at or below 12.7 / 16.1 / 32.1%; DecontX's 100% comes from
@@ -738,6 +735,65 @@ doublet-level column: the default keeps fewer of the counts too high to be
 ambient in oligodendrocytes and astrocytes (0.815 and 0.834 against 0.902
 and 0.900). This is the cap rule's extra removal of 1i, and part of it is
 counts that are not ambient.
+
+## 1l. Per-cell rho in clusters that borrow rho (pre-registered)
+
+Pre-registration: `preregistration/borrowed_percell_rho.md`, committed
+before the hgmm data were downloaded for this question. Script:
+`check_borrowed_percell_rho.R`; results: `results/borrowed_percell_rho_*`
+(before the change; `*_after_change*` re-run with it: current = rescale).
+Second environment of 1j.
+
+**The simulation predicted the wrong candidate.** In the simulation where
+one type dominates the soup, per-cell rho inside a borrowed cluster had a
+Spearman of 0.02 with the truth (0.99 in the other clusters), so a flat
+value did best. On hgmm, with a per-cell truth from cross-species reads,
+the ranking inside borrowed clusters is real:
+
+| mixture | borrowed cluster | cells | borrowed rho | truth mean | current mean | within-cluster Spearman | MAE current / rescale / flat |
+|---|---|---|---|---|---|---|---|
+| hgmm 5k (judge) | 2 | 621 | 0.0206 | 0.065 | 0.0139 | 0.56 | 0.0514 / **0.0428** / 0.0451 |
+| hgmm 10k | 0 | 5,116 | 0.0268 | 0.053 | 0.0267 | 0.77 | 0.0266 / 0.0265 / 0.0265 |
+| hgmm 10k | 1 | 3,661 | 0.0268 | 0.044 | 0.0267 | 0.49 | 0.0224 / 0.0224 / 0.0225 |
+| hgmm 10k | 2 | 1,628 | 0.0268 | 0.130 | 0.0267 | 0.87 | 0.1036 / 0.1036 / 0.1036 |
+| hgmm 10k | 3 | 190 | 0.0268 | 0.047 | 0.0267 | 0.74 | 0.0227 / 0.0226 / 0.0226 |
+
+hgmm 1k has no borrowed cluster. The rule (S = 0.56 >= 0.3) chose
+**rescale**: each borrowed cluster's per-cell values are scaled so their
+UMI-weighted mean is the borrowed rho. On the judge, mean absolute error
+over borrowed cells fell from 0.0514 to 0.0428 and the all-cell Spearman
+rose from 0.485 to 0.565 (pass, pass). `gate_rho()` passes, the test suite
+passes, and PBMC 4k median rho is 0.0668 (previous code 0.0668; pass).
+Adopted.
+
+What it does not do:
+- **It does not fix the level.** The 5k gain is mostly the borrowed
+  cluster's mean moving from 0.0139 up to the borrowed 0.0206; the truth
+  there is 0.065, about 3x higher. The borrowed level itself is too low,
+  the open rho objective of 1j.
+- **The judge is one cluster of 621 cells.**
+- **hgmm 10k all-cell Spearman fell from 0.661 to 0.399** (reported, not
+  judged: development data). Rescaling cannot change a within-cluster
+  ranking (within-cluster Spearman 0.686 before and after); the drop is all
+  between clusters. On 10k the scale factors are 1.0005 to 1.0045 and the
+  per-cell spread inside each cluster is about 1e-5: every estimate is
+  0.0267 +/- 0.0003. The cluster means differed by about 4e-5 before, in an
+  order that matched the truth (Spearman 0.80 over 5 clusters), and are
+  equal after. A real but negligible signal was lost. This also means
+  1j's "Spearman 0.66" on hgmm 10k rests on differences of order 1e-5 and
+  is not evidence of useful per-cell estimates.
+
+Effect on corrected counts (default `bayes_absent`, reported, not gated):
+- hgmm 5k held-out: retain 0.9874 -> 0.9873, removal 0.8618 -> 0.8629;
+  hgmm 10k: unchanged (0.9609 / 0.8110 -> 0.8111).
+- PBMC 4k: one borrowed cluster moved (cluster 9, MNP, 70 cells: its cells
+  averaged 0.108 UMI-weighted against a borrowed 0.067, one at 0.90; now
+  0.067, maximum 0.56). Ambient-compatible foreign counts removed 94.7 /
+  95.3 / 87.5% -> 94.3 / 95.3 / 86.6% (immunoglobulin / monocyte / NK);
+  doublet-level counts removed 12.7 / 16.1 / 32.1% -> 12.0 / 16.1 / 25.4%;
+  monocyte native markers lost 4.7% -> 4.5%. Fewer counts that cannot be
+  ambient are removed, and slightly fewer that can; Objective B (>= 0.97)
+  is a little further away.
 
 ## 2. Simulated data with ground truth
 

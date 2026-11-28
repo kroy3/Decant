@@ -213,6 +213,15 @@ estimate_rho_cluster <- function(observed, soup, clusters, alpha = 0.01,
       v_between <- max(v_between, (0.05 * rho)^2, 1e-10)
       a <- rho^2 / v_between
       rho_c[idx] <- (a + y) / (a / rho + n)
+      ## a borrowed cluster's own absent genes set the ranking of its cells
+      ## but not its level: rescale so the UMI-weighted mean is the borrowed
+      ## rho (preregistration/borrowed_percell_rho.md; BENCHMARK 1l). Without
+      ## it the cells drifted from that level (simulation: mean 0.26 against
+      ## borrowed 0.101, truth 0.103).
+      if (diag$borrowed[i]) {
+        m <- sum(rho_c[idx] * T_c[idx]) / sum(T_c[idx])
+        if (m > 0) rho_c[idx] <- rho_c[idx] * rho / m
+      }
     } else {
       rho_c[idx] <- rho
     }

@@ -73,3 +73,18 @@ test_that("rho's interval is the sampling spread of the absent-gene estimator", 
   expect_gt(stats::sd(est) / mean(se), 0.3)
   expect_lt(stats::sd(est) / mean(se), 5)
 })
+
+test_that("a borrowed cluster's cells average to the borrowed rho", {
+  ## preregistration/borrowed_percell_rho.md: per-cell values keep their
+  ## ranking but are rescaled to the borrowed level (they drifted to 0.26)
+  sim <- simulate_experiment(n_genes = 600, n_types = 4, rho_mean = 0.1, seed = 3,
+                             type_prob = c(0.1, 0.1, 0.1, 1), soup_bias = 10)
+  cl <- quick_labels(sim$observed, k = 4, seed = 1)
+  r <- suppressWarnings(estimate_rho_cluster(sim$observed, ambient_global(sim$empty), cl))
+  d <- attr(r, "clusters"); T_c <- colSums(sim$observed)
+  expect_true(any(d$borrowed))
+  for (i in which(d$borrowed & !d$implausible)) {
+    j <- cl == d$cluster[i]
+    expect_equal(sum(r[j] * T_c[j]) / sum(T_c[j]), d$rho[i], tolerance = 1e-6)
+  }
+})
