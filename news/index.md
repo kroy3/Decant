@@ -2,6 +2,12 @@
 
 ## Decant (development version)
 
+- **Medium-complexity species mixture scored** (BENCHMARK 1p, one
+  sample, report only): on mouse spike-ins in a human islet soup, rho
+  within 1.4% of the truth at the median (SoupX 38% low), removal 0.713
+  against SoupX’s 0.509 at retain 0.968 against 0.977. A cell line in a
+  tissue soup: the favourable case.
+
 - **The mixture benchmark rows reproduce exactly in a second
   environment** (BENCHMARK 1o), with the code that produced them and
   with the current code. The 20k mixture now has a row for the default:

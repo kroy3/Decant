@@ -214,6 +214,16 @@
 <strong>0.996</strong> / 0.729</td>
 </tr>
 <tr>
+<td>medium complexity: human islets + mouse spike-ins, 1 sample (report): retain / removal</td>
+<td>0.968 / <strong>0.713</strong>
+</td>
+<td>0.977 / 0.656</td>
+<td>
+<strong>0.977</strong> / 0.509</td>
+<td>not run</td>
+<td>not run</td>
+</tr>
+<tr>
 <td>Smart-seq2, no ambient RNA: retain</td>
 <td>0.990–0.998†</td>
 <td>0.998‡</td>
@@ -445,7 +455,7 @@
 <ul>
 <li>
 <strong>The contamination estimate is far off in kidney</strong>, the one tissue with a per-cell truth so far (a genotype mixture, one development replicate; <code>validation/BENCHMARK.md</code> 1n): the median is 89% too high, most cell types borrow rho from one cluster, and low-mitochondria types come out too low. A fix that brought the median to the truth there raised rho on a sample with no ambient RNA and was not adopted. In tissue like this, supply <code>rho</code> from another method (CellBender estimated it best in the dataset’s own paper) or treat the estimate with caution.</li>
-<li>Other ground truth is human/mouse cell-line mixtures and one negative control. On five held-out mixtures the estimate is within 4 to 15% at the median, but on hgmm 12k half the cells sit in two clusters 60 to 70% low, and on hgmm 10k most clusters collapse and borrow a value 29 to 43% low (BENCHMARK 1m). The paper’s medium- and high-complexity datasets are not yet run.</li>
+<li>Other ground truth is human/mouse cell-line mixtures and one negative control. On five held-out mixtures the estimate is within 4 to 15% at the median, but on hgmm 12k half the cells sit in two clusters 60 to 70% low, and on hgmm 10k most clusters collapse and borrow a value 29 to 43% low (BENCHMARK 1m). On the paper’s medium-complexity sample (mouse spike-ins in human islet soup, a cell line in tissue soup) the estimate was within 1.4% at the median and SoupX’s 38% low (1p); its high-complexity dataset has no empty droplets on GEO and is not run.</li>
 <li>When the soup resembles the cells (a single cell type), contamination cannot be estimated from expression. Decant then warns and asks for <code>rho</code>; the number it reports in that case is not reliable.</li>
 <li>Memory: about 9.5 GB for 11,000 cells and 1.9 million empty droplets.</li>
 <li>

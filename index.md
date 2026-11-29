@@ -84,6 +84,7 @@ CellBender’s numbers are the paper’s own, not a run here.
 | mixtures 1k, 5k, 10k v3 (seen in design): retain | 0.982 | **0.992** | 0.982 | 0.984 | not run |
 | mixtures 1k, 5k, 10k v3 (seen in design): **removal** | **0.862** | 0.444 | 0.679 | 0.637 | not run |
 | mixture 20k (used in developing the estimate): retain / removal | 0.979 / **0.873** | 0.989 / 0.616 | 0.992 / 0.345 | 0.983 / 0.722 | **0.996** / 0.729 |
+| medium complexity: human islets + mouse spike-ins, 1 sample (report): retain / removal | 0.968 / **0.713** | 0.977 / 0.656 | **0.977** / 0.509 | not run | not run |
 | Smart-seq2, no ambient RNA: retain | 0.990–0.998† | 0.998‡ | 0.989 | 0.952 | 0.797 |
 
 † 0.998 in the original environment; 0.990 (PCA clusters) and 0.994
@@ -263,8 +264,10 @@ subset(res, ambient_driven)   # hits a standard pipeline reports that the soup e
   control. On five held-out mixtures the estimate is within 4 to 15% at
   the median, but on hgmm 12k half the cells sit in two clusters 60 to
   70% low, and on hgmm 10k most clusters collapse and borrow a value 29
-  to 43% low (BENCHMARK 1m). The paper’s medium- and high-complexity
-  datasets are not yet run.
+  to 43% low (BENCHMARK 1m). On the paper’s medium-complexity sample
+  (mouse spike-ins in human islet soup, a cell line in tissue soup) the
+  estimate was within 1.4% at the median and SoupX’s 38% low (1p); its
+  high-complexity dataset has no empty droplets on GEO and is not run.
 - When the soup resembles the cells (a single cell type), contamination
   cannot be estimated from expression. Decant then warns and asks for
   `rho`; the number it reports in that case is not reliable.
