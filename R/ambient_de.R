@@ -118,6 +118,15 @@ soup_eb <- function(empties, design = NULL) {
 #'   dispersions that variance is absorbed twice and the test is liberal.
 #'   On real data with shuffled labels, `"tagwise"` (the earlier default)
 #'   reported hits in most shuffles (`validation/BENCHMARK.md`, section 3b).
+#' @param rho_var_fallback candidate (Objective D, not yet adopted): a sample
+#'   whose ambient fraction the joint step cannot refine gets its
+#'   single-sample variance instead of 0.
+#' @param rho_eb candidate (Objective D, not yet adopted): replace the
+#'   `max_rho` guard by a robust donor-level empirical Bayes (outliers from
+#'   the cohort take its centre; the others are shrunk toward it).
+#' @param ql_robust candidate (Objective D, not yet adopted): robust
+#'   empirical Bayes for the quasi-likelihood residual variances
+#'   (`limma::squeezeVar(robust = TRUE)`).
 #' @param maxit,tol Fisher-scoring controls.
 #' @return data.frame per tested gene: logFC (native-expression log2 fold
 #'   change), F, PValue, FDR, ambient_frac (mean fraction of the gene's counts
@@ -131,6 +140,7 @@ ambient_de <- function(counts, empties = NULL, design, coef = ncol(design),
                        max_rho = 0.5,
                        soup_design = TRUE, lfc = 0, max_ambient_frac = 0.75,
                        huber_k = 2, robust_iter = 2, dispersion = c("trended", "tagwise"),
+                       rho_var_fallback = FALSE, rho_eb = FALSE, ql_robust = FALSE,
                        maxit = 50, tol = 1e-8) {
   dispersion <- match.arg(dispersion)
   disp_of <- function(d) d[[paste0(dispersion, ".dispersion")]]
@@ -152,20 +162,33 @@ ambient_de <- function(counts, empties = NULL, design, coef = ncol(design),
 
   ## ---- ambient load per sample, self-calibrated on the target pseudobulk ----
   T_s <- colSums(Y)
-  rho <- vapply(seq_len(S), function(s)
-    as.numeric(estimate_rho_cluster(Y[, s, drop = FALSE], soup$soup[, s], clusters = 1L)), 1)
-  rho_var <- rep(0, S)
+  fit1 <- lapply(seq_len(S), function(s)
+    estimate_rho_cluster(Y[, s, drop = FALSE], soup$soup[, s], clusters = 1L))
+  rho <- vapply(fit1, function(r) as.numeric(r)[1], 1)
+  se1 <- vapply(fit1, function(r) { v <- attr(r, "clusters")$rho_se[1]; if (is.finite(v)) v else 0 }, 1)
+  rho_var <- rep(0, S); fell_back <- rep(TRUE, S)
   if (joint_rho) {
     jr <- .joint_rho(Y, soup$soup, rho)
-    rho <- jr$rho; rho_var <- jr$var
+    rho <- jr$rho; rho_var <- jr$var; fell_back <- jr$weak
   }
+  ## a sample the joint step could not refine keeps its single-sample value;
+  ## its variance is then that fit's, not 0 (preregistration/objective_d_ambient_de.md)
+  if (rho_var_fallback) rho_var[fell_back] <- se1[fell_back]^2
   ## The guard runs after the joint refinement only: that refinement
   ## corrects many implausible single-sample starts by itself, and replacing
   ## them before it changed its absent set and added false hits on held-out
   ## data (GSE190015 oligodendrocytes: a shuffle with 76 hits, none without).
-  g1 <- .guard_rho(rho, rho_var, max_rho); rho <- g1$rho; rho_var <- g1$var
+  g1 <- if (rho_eb) .eb_rho(rho, rho_var) else .guard_rho(rho, rho_var, max_rho)
+  rho <- g1$rho; rho_var <- g1$var
   imputed <- g1$imputed
-  if (any(imputed)) {
+  if (any(imputed) && rho_eb) {
+    nm <- colnames(Y) %||% as.character(seq_len(S))
+    warning(sum(imputed), " of ", S, " samples had an ambient fraction far from the others' (outliers of the ",
+            "donor-level fit): ", paste(nm[imputed], collapse = ", "),
+            ". They take the cohort centre, with its spread added to the uncertainty.",
+            if (sum(imputed) > S / 2) " That is most samples: the ambient fraction is not identifiable for this cell type and the results are unreliable.",
+            call. = FALSE)
+  } else if (any(imputed)) {
     nm <- colnames(Y) %||% as.character(seq_len(S))
     warning(sum(imputed), " of ", S, " samples had an implausible ambient fraction (above max_rho = ",
             max_rho, "): ", paste(nm[imputed], collapse = ", "),
@@ -221,7 +244,8 @@ ambient_de <- function(counts, empties = NULL, design, coef = ncol(design),
   ## minus the parameters, per gene
   df_res <- if (is.null(w)) rep(S - ncol(design), nrow(y)) else pmax(rowSums(w) - ncol(design), 1)
   s2 <- pmax(full$deviance / df_res, 1e-8)
-  sq <- limma::squeezeVar(s2, df_res, covariate = log(rowMeans(native[keep, , drop = FALSE]) + 1))
+  sq <- limma::squeezeVar(s2, df_res, covariate = log(rowMeans(native[keep, , drop = FALSE]) + 1),
+                          robust = ql_robust)
   lr <- pmax(red$deviance - full$deviance, 0)
   Fstat <- lr / sq$var.post
   df_tot <- df_res + sq$df.prior
@@ -258,6 +282,23 @@ ambient_de <- function(counts, empties = NULL, design, coef = ncol(design),
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+## Robust donor-level empirical Bayes for the samples' ambient fractions
+## (candidate `rho_eb`, preregistration/objective_d_ambient_de.md): centre the
+## median, scale 1.4826 x MAD (>= 0.005); a sample more than 3 sd from the
+## centre (its own variance included) is an outlier and takes the centre;
+## the others are shrunk toward it by tau2 / (tau2 + v).
+.eb_rho <- function(rho, var) {
+  m <- stats::median(rho); s <- max(stats::mad(rho, constant = 1.4826), 0.005)
+  out <- abs(rho - m) > 3 * sqrt(s^2 + var)
+  if (sum(!out) < 2)
+    stop("the ambient fraction is not identifiable: fewer than 2 samples agree with the others", call. = FALSE)
+  tau2 <- max(s^2 - stats::median(var), 0)
+  w <- tau2 / (tau2 + var); w[!is.finite(w)] <- 1
+  new <- w * rho + (1 - w) * m; nv <- w * var
+  new[out] <- m; nv[out] <- s^2 + stats::median(var[!out])
+  list(rho = new, var = nv, imputed = out)
+}
+
 ## Per-sample ambient fractions above max_rho are not estimable from this
 ## cell type: they take the median of the plausible samples, and the
 ## between-sample variance of those is added to their variance (the imputed
@@ -286,7 +327,7 @@ ambient_de <- function(counts, empties = NULL, design, coef = ncol(design),
                        min_expected = 5) {
   e1 <- sweep(soup, 2, colSums(Y), "*")
   start <- unname(rho); rho <- start; A <- rep(FALSE, nrow(Y))
-  none <- list(rho = start, var = rep(0, length(start)))
+  none <- list(rho = start, var = rep(0, length(start)), weak = rep(TRUE, length(start)))
   for (it in seq_len(max_iter)) {
     m <- as.numeric(e1 %*% rho)
     A <- m >= min_expected & stats::ppois(rowSums(Y) - 1, m, lower.tail = FALSE) > alpha
@@ -300,7 +341,7 @@ ambient_de <- function(counts, empties = NULL, design, coef = ncol(design),
   v <- unname(cnt / den^2)                        # Poisson variance of count / expectation
   weak <- unname(cnt < min_counts)
   rho[weak] <- start[weak]; v[weak] <- 0
-  list(rho = pmin(pmax(rho, 0), 0.99), var = v)
+  list(rho = pmin(pmax(rho, 0), 0.99), var = v, weak = weak)
 }
 
 ## TMM factors. edgeR >= 4.0 renamed calcNormFactors() to normLibSizes() and
