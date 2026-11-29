@@ -13,3 +13,4 @@
 ^mkdocs\.yml$
 ^rtd$
 ^site$
+^CLAUDE\.md$
