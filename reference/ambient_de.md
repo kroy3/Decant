@@ -22,6 +22,9 @@ ambient_de(
   huber_k = 2,
   robust_iter = 2,
   dispersion = c("trended", "tagwise"),
+  rho_var_fallback = FALSE,
+  rho_eb = FALSE,
+  ql_robust = FALSE,
   maxit = 50,
   tol = 1e-08
 )
@@ -132,6 +135,26 @@ ambient_de(
   variance is absorbed twice and the test is liberal. On real data with
   shuffled labels, `"tagwise"` (the earlier default) reported hits in
   most shuffles (`validation/BENCHMARK.md`, section 3b).
+
+- rho_var_fallback:
+
+  opt-in, not adopted (failed a pre-stated guard;
+  `validation/BENCHMARK.md` 3e): a sample whose ambient fraction the
+  joint step cannot refine gets its single-sample variance instead of 0.
+
+- rho_eb:
+
+  opt-in, not adopted (failed a pre-stated guard;
+  `validation/BENCHMARK.md` 3e): replace the `max_rho` guard by a robust
+  donor-level empirical Bayes (outliers from the cohort take its centre;
+  the others are shrunk toward it).
+
+- ql_robust:
+
+  opt-in, not adopted (failed a pre-stated guard;
+  `validation/BENCHMARK.md` 3e): robust empirical Bayes for the
+  quasi-likelihood residual variances
+  (`limma::squeezeVar(robust = TRUE)`).
 
 - maxit, tol:
 

@@ -2,6 +2,16 @@
 
 ## Decant (development version)
 
+- **[`ambient_de()`](https://kroy3.github.io/Decant/reference/ambient_de.md)
+  Objective D: three candidates, none adopted** (BENCHMARK 3e,
+  pre-registered). The current calibration results reproduce exactly.
+  `rho_var_fallback` (a defect fix: samples the joint step cannot refine
+  had zero variance), `rho_eb` (donor-level empirical Bayes in place of
+  the `max_rho` cap) and `ql_robust` (robust QL variance moderation)
+  each passed the simulation gates but added false hits in one real-data
+  shuffle check (up to 4 genes more, or one more shuffle with a hit).
+  They stay opt-in, labelled not adopted; defaults are unchanged.
+
 - **Medium-complexity species mixture scored** (BENCHMARK 1p, one
   sample, report only): on mouse spike-ins in a human islet soup, rho
   within 1.4% of the truth at the median (SoupX 38% low), removal 0.713
