@@ -38,7 +38,11 @@ DATASETS <- list(
                         types = c("Microglia", "Oligodendrocyte"))
 )
 CONFIGS <- list(default = list(), tagwise = list(dispersion = "tagwise"), no_joint_rho = list(joint_rho = FALSE),
-                no_robust = list(robust = FALSE), neither = list(robust = FALSE, joint_rho = FALSE))
+                no_robust = list(robust = FALSE), neither = list(robust = FALSE, joint_rho = FALSE),
+                ## Objective D candidates (preregistration/objective_d_ambient_de.md)
+                d1_var_fallback = list(rho_var_fallback = TRUE),
+                d2_eb = list(rho_var_fallback = TRUE, rho_eb = TRUE),
+                d3_ql_robust = list(ql_robust = TRUE))
 MARKERS <- list(Microglia = c("P2RY12", "CSF1R", "CX3CR1"), Oligodendrocyte = c("MBP", "PLP1", "MOBP"),
                 Astrocyte = c("GFAP", "AQP4", "SLC1A2"), OPC = c("PDGFRA", "VCAN"),
                 Excitatory = c("SLC17A7", "SATB2"), Inhibitory = c("GAD1", "GAD2"))

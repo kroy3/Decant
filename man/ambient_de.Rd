@@ -21,6 +21,9 @@ ambient_de(
   huber_k = 2,
   robust_iter = 2,
   dispersion = c("trended", "tagwise"),
+  rho_var_fallback = FALSE,
+  rho_eb = FALSE,
+  ql_robust = FALSE,
   maxit = 50,
   tol = 1e-08
 )
@@ -93,6 +96,18 @@ F-test then estimates each gene's extra variance; with tagwise
 dispersions that variance is absorbed twice and the test is liberal.
 On real data with shuffled labels, \code{"tagwise"} (the earlier default)
 reported hits in most shuffles (\code{validation/BENCHMARK.md}, section 3b).}
+
+\item{rho_var_fallback}{opt-in, not adopted (failed a pre-stated guard; \code{validation/BENCHMARK.md} 3e): a sample
+whose ambient fraction the joint step cannot refine gets its
+single-sample variance instead of 0.}
+
+\item{rho_eb}{opt-in, not adopted (failed a pre-stated guard; \code{validation/BENCHMARK.md} 3e): replace the
+\code{max_rho} guard by a robust donor-level empirical Bayes (outliers from
+the cohort take its centre; the others are shrunk toward it).}
+
+\item{ql_robust}{opt-in, not adopted (failed a pre-stated guard; \code{validation/BENCHMARK.md} 3e): robust
+empirical Bayes for the quasi-likelihood residual variances
+(\code{limma::squeezeVar(robust = TRUE)}).}
 
 \item{maxit, tol}{Fisher-scoring controls.}
 }
