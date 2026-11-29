@@ -1009,6 +1009,33 @@ scored; the README's figures are the two primary mixtures). So:
   15 GB machine) and DecontX everywhere (not installable on R 4.3, 1j); their
   recorded values stand.
 
+## 1p. Medium-complexity species mixture (report): islets with spike-ins
+
+Pre-registration: `preregistration/medium_complexity_report.md` (a one-time
+report; nothing is tuned on it and it judges nothing). Script:
+`benchmark_medium_complexity.R`; results: `results/medium_complexity_*.csv`.
+GSE147203 sample MF179 (Cargnelli et al. 2026's medium complexity set):
+human islets with human Jurkat and mouse 32D spike-ins, Cell Ranger 2
+matrices for both genomes. Scored: the 1,405 mouse 32D cells; their human
+reads are ambient RNA from a tissue (islet) soup. DecontX could not be run
+(1j). The high-complexity set (GSE207393, islets xenografted into mouse
+kidney) has only a filtered count table on GEO; realigning to a composite
+genome needs more memory than this machine has, so it is not run.
+
+| | Decant `bayes_absent` (default) | Decant `bayes_cell` | SoupX |
+|---|---|---|---|
+| retain / removal (mouse cells) | 0.968 / **0.713** | 0.977 / 0.656 | **0.977** / 0.509 |
+| median rho / truth | **0.0525 / 0.0533 (-1.4%)** | same | 0.0330 / 0.0533 (-38%) |
+| per-cell MAE | **0.0023** | 0.0023 | 0.0278 |
+| clusters (median / worst error) | +0.3% / +2.5% | same | -56% / -71% |
+
+The scored cells are a cell line (32D) in a tissue soup: they cluster apart
+from the islet cells and their genes are cleanly absent from the soup, the
+favourable case close to the hgmm mixtures. It says nothing about tissue
+cell types that share most genes with the soup (kidney, 1n). As on the
+other mixtures, the default removes the most ambient RNA at a cost in
+retain (0.968 against SoupX's 0.977).
+
 ## 2. Simulated data with ground truth
 
 `simulate_experiment()`, easy and stress settings, k-means clusters given to
@@ -1334,7 +1361,8 @@ against the papers before being cited.
 | Contamination estimate on held-out species mixtures | lowest error of Decant, SoupX and DecontX on 1k and 5k; behind DecontX on 10k (per-cell correlation 0.18 against 0.67), where all tools underestimate | section 1d |
 | Endogenous counts kept with experimental ground truth | level with SoupX on the species mixture (0.989 against 0.992), ahead of DecontX (0.983); best of those run on the Smart-seq2 negative control (0.998 against SoupX 0.989, DecontX 0.952) | section 1c |
 | Contamination not identifiable (single cell type) | Decant warns (DecontX returns 9-39% silently; SoupX failed on one set); the number Decant reports is still wrong | section 1d |
-| Genotype mixture (kidney) and medium/high-complexity sets of the same paper | unknown, not run | `validate_genotype_mixture.R` exists |
+| Genotype mixture (kidney) | behind: rho 89% too high on the development replicate | section 1n |
+| Medium-complexity set (islets + spike-ins), high-complexity set | medium: rho within 1.4%, removal above SoupX (report); high: not run (no empties on GEO) | section 1p |
 | Robust to empties that over-represent some genes | behind: not detected | README, Known limitations |
 
 ## 7. Novelty
