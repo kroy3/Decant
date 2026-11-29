@@ -118,13 +118,13 @@ soup_eb <- function(empties, design = NULL) {
 #'   dispersions that variance is absorbed twice and the test is liberal.
 #'   On real data with shuffled labels, `"tagwise"` (the earlier default)
 #'   reported hits in most shuffles (`validation/BENCHMARK.md`, section 3b).
-#' @param rho_var_fallback candidate (Objective D, not yet adopted): a sample
+#' @param rho_var_fallback opt-in, not adopted (failed a pre-stated guard; `validation/BENCHMARK.md` 3e): a sample
 #'   whose ambient fraction the joint step cannot refine gets its
 #'   single-sample variance instead of 0.
-#' @param rho_eb candidate (Objective D, not yet adopted): replace the
+#' @param rho_eb opt-in, not adopted (failed a pre-stated guard; `validation/BENCHMARK.md` 3e): replace the
 #'   `max_rho` guard by a robust donor-level empirical Bayes (outliers from
 #'   the cohort take its centre; the others are shrunk toward it).
-#' @param ql_robust candidate (Objective D, not yet adopted): robust
+#' @param ql_robust opt-in, not adopted (failed a pre-stated guard; `validation/BENCHMARK.md` 3e): robust
 #'   empirical Bayes for the quasi-likelihood residual variances
 #'   (`limma::squeezeVar(robust = TRUE)`).
 #' @param maxit,tol Fisher-scoring controls.

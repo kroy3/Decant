@@ -689,8 +689,8 @@ clusters no longer get the call; on hgmm 1k the guard changes nothing.
   95.3 / 87.5%). The criterion must keep the incompatible (doublet-level)
   removal at or below 12.7 / 16.1 / 32.1%; DecontX's 100% comes from
   removing those counts too.
-- *ambient_de without `max_rho`, donor-level EB, robust QL* (Objective D)
-  and *chirp() uncertainty propagation and permutation nulls* (Objective
+- *ambient_de without `max_rho`, donor-level EB, robust QL* (Objective D):
+  done, nothing adopted (3e). And *chirp() uncertainty propagation and permutation nulls* (Objective
   E): not started. For E, the simulation design and the power / FDR bars
   must be committed to `preregistration/` before measuring, since a power
   target can be met by choosing the simulator.
@@ -1282,6 +1282,54 @@ Calibration, region labels swapped within donors:
 - Not pre-registered as an endpoint, but noted: in two oligodendrocyte
   relabelings standard edgeR reported 107 and 393 genes; `ambient_de` never
   more than 2.
+
+## 3e. Objective D: the ambient fraction inside `ambient_de()` (pre-registered): nothing adopted
+
+Pre-registration: `preregistration/objective_d_ambient_de.md`. Scripts:
+`diagnose_de_rho.R`, `de_pancreas_calibration.R` (3c's shuffles, `ambient_de`
+and naive edgeR only), `validate_de_calibration.R` (configs `d1_var_fallback`,
+`d2_eb`, `d3_ql_robust`), `gates_objective_d.R`; results:
+`results/de_rho_diagnosis_*.csv`, `results/de_calibration_*_objective_d.csv`,
+`results/de_pancreas_shuffles_*.csv`, `results/gates_objective_d_*.rds`.
+
+**Baseline reproduces.** On current code, in this environment, the 3b
+shuffles (GSE272082, GSE190015) and the 72 pancreas shuffles of 3c (with the
+guard) match the record row for row, for `ambient_de` and naive edgeR.
+
+**Diagnosis (per sample).**
+- The `max_rho` guard fires only in pancreas: 5 ductal donors (single-sample
+  rho 0.86 to 0.96, unchanged by the joint step) and 1 acinar donor. In brain
+  the joint step corrects every runaway single-sample fit (0.61 to 0.92 to
+  0.02 to 0.17) and the guard never fires.
+- Runaway single-sample fits are flagged by their own interval (95% width
+  0.06 to 0.33 against 0.002 to 0.03), but the interval is centred on the
+  wrong value.
+- When the joint step cannot refine a sample, it keeps the start value with
+  variance 0: 21 of 23 ductal donors in pancreas.
+
+**Three candidates, each judged by guards fixed beforehand:**
+
+| candidate | simulation gates | 3b (brain), shuffles with a hit / max hits | pancreas, shuffles with a hit / max hits | outcome |
+|---|---|---|---|---|
+| current code | pass | GSE272082 microglia 2/9, oligo 2/1; GSE190015 1/1, 4/1 | acinar 1/1, alpha 6/5, ductal 4/1 | |
+| 1. `rho_var_fallback`: fallback samples get their single-sample variance | pass (identical) | identical | ductal **4/4** | fails (max hits) |
+| 2. `rho_eb`: robust donor-level EB in place of `max_rho` (with 1) | pass | identical counts; p < 0.01 share within 0.0002 | acinar **2**/1, ductal 4/**5** | fails |
+| 3. `ql_robust`: robust EB for the QL residual variances | pass | GSE272082 microglia **3**/8 | not run (already failed) | fails |
+
+True-label hits (reported, not gated) are unchanged in brain for all three.
+**None is adopted**; the three arguments stay as opt-ins labelled not
+adopted. The changes on real data are small (one extra shuffle with a hit,
+or 3 to 4 more genes in one shuffle), but the guards were binding, and no
+candidate is tuned after its result.
+
+Not explained, and not pursued (that would be tuning on the judges):
+giving the fallback samples a non-zero variance should make the test more
+conservative, yet in one ductal shuffle it raised the hits from 1 to 4.
+
+What this leaves: the zero variance for samples the joint step cannot
+refine is a known defect, documented here; the `max_rho` cap stays the
+guard. Without a dataset on which a standard test reports ambient-driven
+hits, none of this could have shown that `ambient_de` beats one.
 
 ## 4. What each tool does
 
