@@ -308,6 +308,12 @@ Rscript scripts/build_user_guide.R            # copy wiki/ into the website arti
 # Read the Docs rebuilds from main (.readthedocs.yaml, mkdocs.yml, rtd/)
 ```
 
+## Contributing
+
+Bug reports and pull requests are welcome. See the [contributing
+guide](https://kroy3.github.io/Decant/CONTRIBUTING.md) for setup and
+places to start.
+
 ## License
 
 MIT.
