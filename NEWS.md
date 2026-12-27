@@ -1,5 +1,25 @@
 # Decant (development version)
 
+* **Decant now concentrates on contamination-aware differential expression.**
+  Four modules moved to `parked/` and are no longer exported: splice-aware
+  correction, hierarchical soup pooling, genotype-based contamination and the
+  structured-soup lysis diagnostic. **Breaking:** `decant()` loses the
+  arguments `obs_unspliced`, `obs_spliced`, `empties_unspliced`,
+  `empties_spliced`, `allelic` and `basis`. With several samples it now uses
+  each sample's own soup, without shrinking it towards the others.
+
+* **`ambient_de()` tested on real nuclei with a known ambient dose** (BENCHMARK
+  3f, protocol fixed beforehand). Primary cell type (microglia): level with
+  SoupX then edgeR, with almost no power for any method. Astrocytes and
+  oligodendrocytes: 26% and 57% of true changes found, against 13% and 43%,
+  with 6% and 4% false calls. It was the only one of seven methods under 10%
+  false calls in all 12 settings. Decant's own correction followed by edgeR
+  did badly (3 of 12). No default changed.
+
+* The simulated comparison is rerun with DecontX, FastCAR and Bioconductor's
+  ambient filter (BENCHMARK 3). The FastCAR wrapper, never run before, is
+  fixed and checked against a known answer.
+
 * **`ambient_de()` Objective D: three candidates, none adopted** (BENCHMARK
   3e, pre-registered). The current calibration results reproduce exactly.
   `rho_var_fallback` (a defect fix: samples the joint step cannot refine

@@ -111,6 +111,8 @@ run_decontx <- function(cells, empties, clusters) {
 run_fastcar <- function(cells, empties, clusters, empty_cutoff = 100, chance_cutoff = 0.05) {
   if (!requireNamespace("FastCAR", quietly = TRUE)) return(NULL)
   tryCatch({
+    ## FastCAR calls qlcMatrix::rowMax() and drop0() without importing them
+    for (p in c("Matrix", "qlcMatrix")) if (!paste0("package:", p) %in% search()) suppressPackageStartupMessages(attachNamespace(p))
     d <- .name_droplets(.as_dgc(cells), .as_dgc(empties))
     full <- cbind(d$cells, d$empties)
     amb <- FastCAR::determine.background.to.remove(full, d$cells, empty_cutoff, chance_cutoff)
