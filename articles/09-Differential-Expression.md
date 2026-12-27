@@ -165,11 +165,14 @@ subset(res, ambient_driven)
   pancreas; 168 tests) it reported a gene in 20 tests, never more than 9
   genes; naive edgeR in 8. Earlier versions did far worse (up to 2,300
   genes) and analyses made with them should be rerun. That it removes
-  ambient-driven hits a standard test reports is shown only in
-  simulation; a pre-registered real-data test was null, because the
-  standard test found none. Report its hits together with a standard
-  pseudobulk test, and check your own data the same way: shuffle the
-  condition labels between samples and count the hits.
+  ambient-driven hits a standard test reports is shown in simulation and
+  on real nuclei given a known extra dose of ambient RNA ([Chapter
+  12](https://kroy3.github.io/Decant/articles/12-Validation-and-Benchmarks.md)),
+  not yet on differences that arise naturally: two such tests were null,
+  because the standard test found no hits to remove. Report its hits
+  together with a standard pseudobulk test, and check your own data the
+  same way: shuffle the condition labels between samples and count the
+  hits.
 - If
   [`ambient_de()`](https://kroy3.github.io/Decant/reference/ambient_de.md)
   warns that a sample’s ambient fraction is implausible, that sample’s
@@ -181,13 +184,18 @@ subset(res, ambient_driven)
   uncertain and some leakage returns.
 - With three samples per group, power is lower than with six.
 - Correcting counts with a good tool and then testing performs similarly
-  on the same simulations;
+  in simulation. On real nuclei with a known dose,
   [`ambient_de()`](https://kroy3.github.io/Decant/reference/ambient_de.md)
-  has the advantage when the design includes covariates such as batch.
+  found more true changes than SoupX then edgeR in two of three cell
+  types and was level in the third.
+- Do not test counts corrected by
+  [`decant()`](https://kroy3.github.io/Decant/reference/decant.md) when
+  conditions may differ in ambient RNA. On the same real nuclei that
+  gave many false calls.
 
 ------------------------------------------------------------------------
 
 **Previous:** [Chapter 8, Multi-Sample
 Experiments](https://kroy3.github.io/Decant/articles/08-Multi-Sample-Experiments.md)
-\| **Next:** [Chapter 10, Splice-Aware and Genotype
+\| **Next:** [Chapter 10, Parked
 Modules](https://kroy3.github.io/Decant/articles/10-Splice-Aware-and-Genotype-Modules.md)

@@ -54,9 +54,9 @@ The chapters follow the order of a typical analysis. Read Chapters 1 to
 | 5 | [Running Decant](https://kroy3.github.io/Decant/articles/05-Running-Decant.md) | The [`decant()`](https://kroy3.github.io/Decant/reference/decant.md) function, its arguments and its output |
 | 6 | [Seurat Integration](https://kroy3.github.io/Decant/articles/06-Seurat-Integration.md) | Correcting a Seurat object with [`RunDecant()`](https://kroy3.github.io/Decant/reference/RunDecant.md) |
 | 7 | [Estimation and Correction](https://kroy3.github.io/Decant/articles/07-Estimation-and-Correction.md) | How contamination is estimated and removed, and how to choose a rule |
-| 8 | [Multi-Sample Experiments](https://kroy3.github.io/Decant/articles/08-Multi-Sample-Experiments.md) | One soup per sample, with information shared across samples |
+| 8 | [Multi-Sample Experiments](https://kroy3.github.io/Decant/articles/08-Multi-Sample-Experiments.md) | One soup per sample |
 | 9 | [Differential Expression](https://kroy3.github.io/Decant/articles/09-Differential-Expression.md) | Contamination-aware testing with [`ambient_de()`](https://kroy3.github.io/Decant/reference/ambient_de.md) and [`DecantDE()`](https://kroy3.github.io/Decant/reference/DecantDE.md) |
-| 10 | [Splice-Aware and Genotype Modules](https://kroy3.github.io/Decant/articles/10-Splice-Aware-and-Genotype-Modules.md) | RNA velocity layers and genotype-based contamination estimates |
+| 10 | [Parked Modules](https://kroy3.github.io/Decant/articles/10-Splice-Aware-and-Genotype-Modules.md) | Four modules moved out of the package, and what to use instead |
 | 11 | [Diagnostics and Troubleshooting](https://kroy3.github.io/Decant/articles/11-Diagnostics-and-Troubleshooting.md) | Reading warnings, checking results, and fixing common problems |
 | 12 | [Validation and Benchmarks](https://kroy3.github.io/Decant/articles/12-Validation-and-Benchmarks.md) | How Decant performs against other tools and against ground truth |
 | 13 | [Function Reference](https://kroy3.github.io/Decant/articles/13-Function-Reference.md) | Every exported function, grouped by task |

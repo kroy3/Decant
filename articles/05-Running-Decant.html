@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/07-Estimation-and-Correction.html">Chapter 7. Estimation and Correction</a></li>
     <li><a class="dropdown-item" href="../articles/08-Multi-Sample-Experiments.html">Chapter 8. Multi-Sample Experiments</a></li>
     <li><a class="dropdown-item" href="../articles/09-Differential-Expression.html">Chapter 9. Differential Expression</a></li>
-    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Splice-Aware and Genotype Modules</a></li>
+    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Parked Modules</a></li>
     <li><a class="dropdown-item" href="../articles/11-Diagnostics-and-Troubleshooting.html">Chapter 11. Diagnostics and Troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/12-Validation-and-Benchmarks.html">Chapter 12. Validation and Benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/13-Function-Reference.html">Chapter 13. Function Reference</a></li>
@@ -161,19 +161,6 @@ estimation</td>
 <td>Sample of each cell, when <code>empties</code> is a list</td>
 </tr>
 <tr class="even">
-<td>
-<code>obs_unspliced</code>, <code>obs_spliced</code>,
-<code>empties_unspliced</code>, <code>empties_spliced</code>
-</td>
-<td><code>NULL</code></td>
-<td>Velocity layers (<a href="10-Splice-Aware-and-Genotype-Modules.html">Chapter 10</a>)</td>
-</tr>
-<tr class="odd">
-<td><code>allelic</code></td>
-<td><code>NULL</code></td>
-<td>Genotype data for contamination estimation (<a href="10-Splice-Aware-and-Genotype-Modules.html">Chapter 10</a>)</td>
-</tr>
-<tr class="even">
 <td><code>verbose</code></td>
 <td><code>FALSE</code></td>
 <td>Print a short summary while running</td>
@@ -187,8 +174,8 @@ estimation</td>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "rho"                "rho_diagnostics"    "soup_mismatch"     </span></span>
-<span><span class="co">#&gt; [4] "rho_unidentifiable" "ambient"            "clusters"          </span></span>
-<span><span class="co">#&gt; [7] "corrected"          "modules"           </span></span></code></pre></div>
+<span><span class="co">#&gt; [4] "rho_unidentifiable" "identifiability"    "ambient"           </span></span>
+<span><span class="co">#&gt; [7] "clusters"           "corrected"          "modules"           </span></span></code></pre></div>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -224,14 +211,22 @@ estimation</td>
 data; supply <code>rho</code> (<a href="11-Diagnostics-and-Troubleshooting.html">Chapter 11.4</a>)</td>
 </tr>
 <tr class="even">
+<td><code>identifiability</code></td>
+<td>One row per cluster: how close its profile is to the soup
+(<code>cosine</code>, <code>kappa</code>, <code>js</code>), the
+information about rho (<code>fisher_umi</code>, <code>n_eff</code>),
+rho’s standard error and 95% interval width, and whether rho is weakly
+identified, why, and what was done (<a href="11-Diagnostics-and-Troubleshooting.html">Chapter 11.3</a>)</td>
+</tr>
+<tr class="odd">
 <td><code>ambient</code></td>
 <td>The soup profile, genes × samples</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>clusters</code></td>
 <td>The cluster labels used</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>modules</code></td>
 <td>The steps that ran</td>
 </tr>

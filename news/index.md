@@ -2,6 +2,29 @@
 
 ## Decant (development version)
 
+- **Decant now concentrates on contamination-aware differential
+  expression.** Four modules moved to `parked/` and are no longer
+  exported: splice-aware correction, hierarchical soup pooling,
+  genotype-based contamination and the structured-soup lysis diagnostic.
+  **Breaking:**
+  [`decant()`](https://kroy3.github.io/Decant/reference/decant.md) loses
+  the arguments `obs_unspliced`, `obs_spliced`, `empties_unspliced`,
+  `empties_spliced`, `allelic` and `basis`. With several samples it now
+  uses each sample’s own soup, without shrinking it towards the others.
+
+- **[`ambient_de()`](https://kroy3.github.io/Decant/reference/ambient_de.md)
+  tested on real nuclei with a known ambient dose** (BENCHMARK 3f,
+  protocol fixed beforehand). Primary cell type (microglia): level with
+  SoupX then edgeR, with almost no power for any method. Astrocytes and
+  oligodendrocytes: 26% and 57% of true changes found, against 13% and
+  43%, with 6% and 4% false calls. It was the only one of seven methods
+  under 10% false calls in all 12 settings. Decant’s own correction
+  followed by edgeR did badly (3 of 12). No default changed.
+
+- The simulated comparison is rerun with DecontX, FastCAR and
+  Bioconductor’s ambient filter (BENCHMARK 3). The FastCAR wrapper,
+  never run before, is fixed and checked against a known answer.
+
 - **[`ambient_de()`](https://kroy3.github.io/Decant/reference/ambient_de.md)
   Objective D: three candidates, none adopted** (BENCHMARK 3e,
   pre-registered). The current calibration results reproduce exactly.
@@ -87,10 +110,8 @@
   droplets (O(genes)).
   [`decant()`](https://kroy3.github.io/Decant/reference/decant.md),
   [`ambient_global()`](https://kroy3.github.io/Decant/reference/ambient_global.md)
-  and
-  [`pool_soup()`](https://kroy3.github.io/Decant/reference/pool_soup.md)
-  accept such a summary wherever they took an empty-droplet matrix, with
-  identical results.
+  and `pool_soup()` accept such a summary wherever they took an
+  empty-droplet matrix, with identical results.
   [`soup_dispersion()`](https://kroy3.github.io/Decant/reference/soup_dispersion.md)
   gives per-gene negative binomial dispersions of the empties from those
   moments. On hgmm 10k (6.8M barcodes, 1.9M empty droplets) the read

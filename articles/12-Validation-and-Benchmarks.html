@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/07-Estimation-and-Correction.html">Chapter 7. Estimation and Correction</a></li>
     <li><a class="dropdown-item" href="../articles/08-Multi-Sample-Experiments.html">Chapter 8. Multi-Sample Experiments</a></li>
     <li><a class="dropdown-item" href="../articles/09-Differential-Expression.html">Chapter 9. Differential Expression</a></li>
-    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Splice-Aware and Genotype Modules</a></li>
+    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Parked Modules</a></li>
     <li><a class="dropdown-item" href="../articles/11-Diagnostics-and-Troubleshooting.html">Chapter 11. Diagnostics and Troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/12-Validation-and-Benchmarks.html">Chapter 12. Validation and Benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/13-Function-Reference.html">Chapter 13. Function Reference</a></li>
@@ -135,18 +135,6 @@ comparison.</li>
 <td>The four correction rules</td>
 </tr>
 <tr class="odd">
-<td><code><a href="../reference/gate_hier.html">gate_hier()</a></code></td>
-<td>Per-sample soups with partial pooling</td>
-</tr>
-<tr class="even">
-<td><code><a href="../reference/gate_splice.html">gate_splice()</a></code></td>
-<td>Splice-aware correction</td>
-</tr>
-<tr class="odd">
-<td><code><a href="../reference/gate_allelic.html">gate_allelic()</a></code></td>
-<td>Genotype-based estimate</td>
-</tr>
-<tr class="even">
 <td>
 <code><a href="../reference/gate_ambient_de.html">gate_ambient_de()</a></code>,
 <code><a href="../reference/gate_ambient_de_cohort.html">gate_ambient_de_cohort()</a></code>
@@ -452,7 +440,65 @@ not express them were used as a proxy for contamination.</p>
 designed for a GPU.</p>
 </div>
 <div class="section level2">
-<h2 id="reproducing-the-benchmarks">12.6 Reproducing the benchmarks<a class="anchor" aria-label="anchor" href="#reproducing-the-benchmarks"></a>
+<h2 id="differential-expression-real-nuclei-known-ambient-dose">12.6 Differential expression: real nuclei, known ambient dose<a class="anchor" aria-label="anchor" href="#differential-expression-real-nuclei-known-ambient-dose"></a>
+</h2>
+<p>Nuclei from nine control donors were split into two arms, 24 ways.
+One arm gained about 15% extra RNA from each donor’s own empty droplets,
+and 200 genes per cell type were halved in one arm. Every other call is
+false.</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>False calls among all calls / true changes found</th>
+<th>astrocytes</th>
+<th>oligodendrocytes</th>
+<th>microglia</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><strong><code>ambient_de</code></strong></td>
+<td>6% / 26%</td>
+<td>4% / 57%</td>
+<td>7% / 1%</td>
+</tr>
+<tr class="even">
+<td>SoupX, then edgeR</td>
+<td>2% / 13%</td>
+<td>4% / 43%</td>
+<td>4% / 0%</td>
+</tr>
+<tr class="odd">
+<td>DecontX, then edgeR</td>
+<td>14% / 17%</td>
+<td>6% / 53%</td>
+<td>65% / 2%</td>
+</tr>
+<tr class="even">
+<td>Decant’s own correction, then edgeR</td>
+<td>14% / 11%</td>
+<td>14% / 31%</td>
+<td>16% / 1%</td>
+</tr>
+<tr class="odd">
+<td>edgeR, uncorrected</td>
+<td>39% / 26%</td>
+<td>20% / 44%</td>
+<td>80% / 4%</td>
+</tr>
+</tbody>
+</table>
+<p>Microglia, the primary cell type, were too few for any method to find
+the true changes, so the primary result is level. All methods, the other
+conditions and the limits are in <code>validation/BENCHMARK.md</code>,
+section 3f.</p>
+</div>
+<div class="section level2">
+<h2 id="reproducing-the-benchmarks">12.7 Reproducing the benchmarks<a class="anchor" aria-label="anchor" href="#reproducing-the-benchmarks"></a>
 </h2>
 <p>All scripts are in the <code>validation/</code> folder of the
 repository and are run from the repository root.</p>
@@ -488,23 +534,27 @@ repository and are run from the repository root.</p>
 </tr>
 <tr class="even">
 <td><code>benchmark_differential_expression.R</code></td>
-<td>Correct-then-test against <code><a href="../reference/ambient_de.html">ambient_de()</a></code>
-</td>
+<td>Correct-then-test against <code><a href="../reference/ambient_de.html">ambient_de()</a></code>, simulated
+studies</td>
 </tr>
 <tr class="odd">
+<td><code>benchmark_planted_ambient.R</code></td>
+<td>The same on real nuclei with a known ambient dose (12.6)</td>
+</tr>
+<tr class="even">
 <td><code>validate_pbmc_markers.R</code></td>
 <td>Contamination on PBMC compared with published estimates</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>validate_species_mixture.R</code></td>
 <td>Contamination against cross-species truth on further mixtures
 (12.3)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>validate_genotype_mixture.R</code></td>
 <td>Contamination against genotype truth (kidney mixture)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>comparators.R</code></td>
 <td>Wrappers that run the official SoupX, DecontX, FastCAR and
 CellBender</td>

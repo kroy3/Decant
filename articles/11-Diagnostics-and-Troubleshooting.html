@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/07-Estimation-and-Correction.html">Chapter 7. Estimation and Correction</a></li>
     <li><a class="dropdown-item" href="../articles/08-Multi-Sample-Experiments.html">Chapter 8. Multi-Sample Experiments</a></li>
     <li><a class="dropdown-item" href="../articles/09-Differential-Expression.html">Chapter 9. Differential Expression</a></li>
-    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Splice-Aware and Genotype Modules</a></li>
+    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Parked Modules</a></li>
     <li><a class="dropdown-item" href="../articles/11-Diagnostics-and-Troubleshooting.html">Chapter 11. Diagnostics and Troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/12-Validation-and-Benchmarks.html">Chapter 12. Validation and Benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/13-Function-Reference.html">Chapter 13. Function Reference</a></li>
@@ -140,23 +140,81 @@ cells. - If rho still looks too low, supply an independent estimate with
 5.6</a>).</p>
 </div>
 <div class="section level2">
-<h2 id="warning-low-power-clusters">11.3 Warning: low-power clusters<a class="anchor" aria-label="anchor" href="#warning-low-power-clusters"></a>
+<h2 id="warning-weakly-identified-clusters">11.3 Warning: weakly identified clusters<a class="anchor" aria-label="anchor" href="#warning-weakly-identified-clusters"></a>
 </h2>
 <blockquote>
-<p><em>N cluster(s) have almost no genes that are cleanly absent or an
-implausible rho above 0.5 (M), so rho is weakly identified there; they
-borrow rho from the other clusters.</em></p>
+<p><em>N cluster(s) with weakly identified contamination: 4 (almost no
+absent genes; rho borrowed from the other clusters). …</em></p>
 </blockquote>
-<p><strong>Meaning.</strong> In these clusters almost every gene in the
-soup is also expressed, so there is little evidence about the soup
-alone, or the estimate came out above 0.5, which would mean the cells
-are mostly soup. This happens with very small clusters and with cell
-types whose expression resembles the soup.</p>
-<p><strong>What Decant does.</strong> It gives these clusters the rho of
-the other clusters, weighted by their evidence
-(<code>borrowed = TRUE</code> in <code>res$rho_diagnostics</code>).</p>
+<p>The warning has class <code>decant_weak_identifiability</code>, so it
+can be caught with <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">withCallingHandlers()</a></code> or
+<code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code>; its <code>identifiability</code> field, and
+<code>res$identifiability</code>, hold one row per cluster:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>column</th>
+<th>meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>cosine</code>, <code>kappa</code>
+</td>
+<td>similarity of the cluster’s raw profile to the soup (weighted
+cosine) and the condition number <code>(1 + c) / (1 - c)</code>;
+<code>collinear</code> is <code>TRUE</code> above 0.9 or 30</td>
+</tr>
+<tr class="even">
+<td><code>js</code></td>
+<td>Jensen-Shannon divergence between the cluster’s profile and the
+soup</td>
+</tr>
+<tr class="odd">
+<td>
+<code>fisher_umi</code>, <code>n_eff</code>
+</td>
+<td>information about rho per UMI, and how many genes carry it</td>
+</tr>
+<tr class="even">
+<td>
+<code>rho_se</code>, <code>ci_width</code>
+</td>
+<td>standard error of the cluster’s rho and the width of its 95%
+interval</td>
+</tr>
+<tr class="odd">
+<td>
+<code>weak</code>, <code>weak_reason</code>,
+<code>action_taken</code>
+</td>
+<td>whether rho is weakly identified, why, and what Decant did</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Meaning.</strong> A cluster is weak when the estimator’s own
+evidence is thin: almost every gene in the soup is also expressed in it,
+its estimate came out above 0.5 (the cells would be mostly soup), or its
+95% interval is wider than 0.05. This happens with very small clusters
+and with cell types whose expression resembles the soup. A cluster that
+is merely close to the soup (<code>collinear</code>) but still has
+enough absent genes is usually estimated well and is not flagged; pass
+<code>weak_rule = "any"</code> to <code><a href="../reference/estimate_rho_cluster.html">estimate_rho_cluster()</a></code> to
+flag it too.</p>
+<p><strong>What Decant does.</strong> A cluster without usable evidence
+takes the rho of the other clusters, weighted by their evidence
+(<code>borrowed = TRUE</code> in <code>res$rho_diagnostics</code>). Its
+own estimate tends to run high, so it is not used at cluster level.
+Known limitation: the per-cell values of a borrowed cluster are still
+adjusted using its own (unreliable) absent genes, which can pull them
+up.</p>
 <p><strong>What to do.</strong> Merge very small clusters, or cluster at
-a lower resolution, and run again.</p>
+a lower resolution, and run again. Supply the raw matrix so the empty
+droplets measure the soup cleanly. If the cluster matters, supply
+<code>rho</code> from an independent source.</p>
 </div>
 <div class="section level2">
 <h2 id="warning-contamination-not-identifiable">11.4 Warning: contamination not identifiable<a class="anchor" aria-label="anchor" href="#warning-contamination-not-identifiable"></a>
@@ -185,9 +243,9 @@ not be trusted.</p>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/decant.html">decant</a></span><span class="op">(</span><span class="va">cells</span>, <span class="va">empties</span>, clusters <span class="op">=</span> <span class="va">clusters</span>, rho <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span></span></code></pre></div>
 <ul>
 <li>Good sources for <code>rho</code> are a genotype-based estimate when
-donors are pooled (<a href="10-Splice-Aware-and-Genotype-Modules.html">Chapter 10.2</a>), a
-species-mixing control run alongside the experiment, or a value measured
-on comparable data from the same lab and protocol.</li>
+donors are pooled, a species-mixing control run alongside the
+experiment, or a value measured on comparable data from the same lab and
+protocol.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -263,16 +321,16 @@ Remove empty and damaged barcodes first (cell calling), then run Decant,
 then do the rest of the analysis (normalisation, clustering, markers) on
 the corrected counts.</p>
 <p><strong>Can I use Decant with single-nucleus data?</strong> Yes.
-Contamination is usually higher, which makes correction more important.
-For velocity, see <a href="10-Splice-Aware-and-Genotype-Modules.html">Chapter 10</a>.</p>
+Contamination is usually higher, which makes correction more
+important.</p>
 <p><strong>Why are some counts still present for marker genes in the
 wrong cell type?</strong> Decant removes what ambient RNA can explain.
 Counts far above that level, often from doublets, are left in place on
 purpose: they are not ambient RNA and should be handled by doublet
 detection.</p>
 <hr>
-<p><strong>Previous:</strong> <a href="10-Splice-Aware-and-Genotype-Modules.html">Chapter 10,
-Splice-Aware and Genotype Modules</a> | <strong>Next:</strong> <a href="12-Validation-and-Benchmarks.html">Chapter 12, Validation and
+<p><strong>Previous:</strong> <a href="10-Splice-Aware-and-Genotype-Modules.html">Chapter 10, Parked
+Modules</a> | <strong>Next:</strong> <a href="12-Validation-and-Benchmarks.html">Chapter 12, Validation and
 Benchmarks</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

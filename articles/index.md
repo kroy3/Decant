@@ -22,7 +22,7 @@
   Experiments](https://kroy3.github.io/Decant/articles/08-Multi-Sample-Experiments.md):
 - [Chapter 9. Differential
   Expression](https://kroy3.github.io/Decant/articles/09-Differential-Expression.md):
-- [Chapter 10. Splice-Aware and Genotype
+- [Chapter 10. Parked
   Modules](https://kroy3.github.io/Decant/articles/10-Splice-Aware-and-Genotype-Modules.md):
 - [Chapter 11. Diagnostics and
   Troubleshooting](https://kroy3.github.io/Decant/articles/11-Diagnostics-and-Troubleshooting.md):

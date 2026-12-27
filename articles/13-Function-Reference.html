@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/07-Estimation-and-Correction.html">Chapter 7. Estimation and Correction</a></li>
     <li><a class="dropdown-item" href="../articles/08-Multi-Sample-Experiments.html">Chapter 8. Multi-Sample Experiments</a></li>
     <li><a class="dropdown-item" href="../articles/09-Differential-Expression.html">Chapter 9. Differential Expression</a></li>
-    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Splice-Aware and Genotype Modules</a></li>
+    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Parked Modules</a></li>
     <li><a class="dropdown-item" href="../articles/11-Diagnostics-and-Troubleshooting.html">Chapter 11. Diagnostics and Troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/12-Validation-and-Benchmarks.html">Chapter 12. Validation and Benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/13-Function-Reference.html">Chapter 13. Function Reference</a></li>
@@ -146,24 +146,14 @@
 <td><a href="07-Estimation-and-Correction.html">7</a></td>
 </tr>
 <tr class="even">
-<td><code><a href="../reference/pool_soup.html">pool_soup()</a></code></td>
-<td>Per-sample soups with partial pooling</td>
-<td><a href="08-Multi-Sample-Experiments.html">8</a></td>
-</tr>
-<tr class="odd">
 <td><code><a href="../reference/estimate_rho_cluster.html">estimate_rho_cluster()</a></code></td>
 <td>Contamination per cell (default estimator)</td>
 <td><a href="07-Estimation-and-Correction.html">7</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/estimate_rho.html">estimate_rho()</a></code></td>
 <td>Older marker-ratio estimator, kept for comparison</td>
 <td></td>
-</tr>
-<tr class="odd">
-<td><code><a href="../reference/estimate_rho_allelic.html">estimate_rho_allelic()</a></code></td>
-<td>Contamination from genotypes</td>
-<td><a href="10-Splice-Aware-and-Genotype-Modules.html">10</a></td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/correct_counts.html">correct_counts()</a></code></td>
@@ -171,27 +161,9 @@
 <td><a href="07-Estimation-and-Correction.html">7</a></td>
 </tr>
 <tr class="odd">
-<td><code><a href="../reference/correct_splice_aware.html">correct_splice_aware()</a></code></td>
-<td>Correct spliced and unspliced layers</td>
-<td><a href="10-Splice-Aware-and-Genotype-Modules.html">10</a></td>
-</tr>
-<tr class="even">
-<td><code><a href="../reference/correct_total_then_split.html">correct_total_then_split()</a></code></td>
-<td>Reference method for splice-aware correction</td>
-<td></td>
-</tr>
-<tr class="odd">
 <td><code><a href="../reference/quick_labels.html">quick_labels()</a></code></td>
 <td>Fallback k-means clustering</td>
 <td><a href="05-Running-Decant.html">5</a></td>
-</tr>
-<tr class="even">
-<td>
-<code><a href="../reference/ambient_structured.html">ambient_structured()</a></code>, <code><a href="../reference/cluster_basis.html">cluster_basis()</a></code>
-</td>
-<td>Experimental soup model built from cell programs; off by
-default</td>
-<td></td>
 </tr>
 </tbody>
 </table>
@@ -266,18 +238,14 @@ ligand-receptor calls between clusters (experimental) | <a href="14-Cell-Cell-Co
 <td>Several samples with spliced and unspliced layers</td>
 </tr>
 <tr class="odd">
-<td><code><a href="../reference/simulate_allelic.html">simulate_allelic()</a></code></td>
-<td>Pooled donors with allele counts</td>
-</tr>
-<tr class="even">
 <td><code><a href="../reference/simulate_ambient_study.html">simulate_ambient_study()</a></code></td>
 <td>A case/control study for differential expression</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/simulate_ambient_cohort.html">simulate_ambient_cohort()</a></code></td>
 <td>Large cohorts, with outliers and batch effects</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/simulate_de.html">simulate_de()</a></code></td>
 <td>Earlier differential expression simulator</td>
 </tr>
@@ -307,29 +275,20 @@ ligand-receptor calls between clusters (experimental) | <a href="14-Cell-Cell-Co
 </tr>
 <tr class="odd">
 <td>
-<code><a href="../reference/run_benchmark.html">run_benchmark()</a></code>,
-<code><a href="../reference/summarise_benchmark.html">summarise_benchmark()</a></code>
-</td>
-<td>Run and summarise simulated benchmarks</td>
-</tr>
-<tr class="even">
-<td>
 <code><a href="../reference/gate_rho.html">gate_rho()</a></code>, <code><a href="../reference/gate_correction.html">gate_correction()</a></code>,
-<code><a href="../reference/gate_hier.html">gate_hier()</a></code>, <code><a href="../reference/gate_splice.html">gate_splice()</a></code>,
-<code><a href="../reference/gate_allelic.html">gate_allelic()</a></code>, <code><a href="../reference/gate_diagnose.html">gate_diagnose()</a></code>,
 <code><a href="../reference/gate_de.html">gate_de()</a></code>, <code><a href="../reference/gate_ambient_de.html">gate_ambient_de()</a></code>,
 <code><a href="../reference/gate_ambient_de_cohort.html">gate_ambient_de_cohort()</a></code>
 </td>
 <td>Falsification gates (<a href="12-Validation-and-Benchmarks.html">Chapter 12</a>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>
 <code><a href="../reference/species_mix_truth.html">species_mix_truth()</a></code>, <code><a href="../reference/species_mix_hidden.html">species_mix_hidden()</a></code>,
 <code><a href="../reference/score_species_mix.html">score_species_mix()</a></code>, <code><a href="../reference/gene_species.html">gene_species()</a></code>
 </td>
 <td>Ground truth and scoring for species mixtures</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/decontx_em.html">decontx_em()</a></code></td>
 <td>Simplified DecontX-style model used in simulation comparisons; for
 real comparisons use the official DecontX</td>

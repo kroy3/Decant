@@ -29,7 +29,7 @@
     <li><a class="dropdown-item" href="../articles/07-Estimation-and-Correction.html">Chapter 7. Estimation and Correction</a></li>
     <li><a class="dropdown-item" href="../articles/08-Multi-Sample-Experiments.html">Chapter 8. Multi-Sample Experiments</a></li>
     <li><a class="dropdown-item" href="../articles/09-Differential-Expression.html">Chapter 9. Differential Expression</a></li>
-    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Splice-Aware and Genotype Modules</a></li>
+    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Parked Modules</a></li>
     <li><a class="dropdown-item" href="../articles/11-Diagnostics-and-Troubleshooting.html">Chapter 11. Diagnostics and Troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/12-Validation-and-Benchmarks.html">Chapter 12. Validation and Benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/13-Function-Reference.html">Chapter 13. Function Reference</a></li>
@@ -70,12 +70,6 @@
 <span>  rho <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  correction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bayes_absent"</span>, <span class="st">"bayes_cell"</span>, <span class="st">"bayes"</span>, <span class="st">"subtract"</span>, <span class="st">"redistribute"</span><span class="op">)</span>,</span>
 <span>  cap_test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"entry"</span>, <span class="st">"cluster"</span>, <span class="st">"hybrid"</span><span class="op">)</span>,</span>
-<span>  obs_unspliced <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  obs_spliced <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  empties_unspliced <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  empties_spliced <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  allelic <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  basis <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -90,7 +84,8 @@
 
 <dt id="arg-empties">empties<a class="anchor" aria-label="anchor" href="#arg-empties"></a></dt>
 <dd><p>EITHER a genes x droplets matrix (single sample) OR a list of
-such matrices, one per sample, which triggers hierarchical pooling (Gap 3).
+such matrices, one per sample; each sample's cells are then corrected with
+that sample's own soup.
 Each may instead be a <code><a href="soup_summary.html">soup_summary()</a></code> (O(genes) statistics of the empty
 droplets), e.g. from <code><a href="read_10x_streaming.html">read_10x_streaming()</a></code>, which never loads the
 empties. See <code><a href="split_droplets.html">split_droplets()</a></code> to obtain matrices from a raw 10x matrix.</p></dd>
@@ -136,26 +131,6 @@ sets aside counts too high to be ambient is applied; see
 <code><a href="correct_counts.html">correct_counts()</a></code>.</p></dd>
 
 
-<dt id="arg-obs-unspliced-obs-spliced">obs_unspliced, obs_spliced<a class="anchor" aria-label="anchor" href="#arg-obs-unspliced-obs-spliced"></a></dt>
-<dd><p>genes x cells layers; if both given with
-empty layers, correction is splice-aware (Gap 1).</p></dd>
-
-
-<dt id="arg-empties-unspliced-empties-spliced">empties_unspliced, empties_spliced<a class="anchor" aria-label="anchor" href="#arg-empties-unspliced-empties-spliced"></a></dt>
-<dd><p>layer-resolved empties (matrix or
-list per sample), required for splice-aware mode.</p></dd>
-
-
-<dt id="arg-allelic">allelic<a class="anchor" aria-label="anchor" href="#arg-allelic"></a></dt>
-<dd><p>optional list(own, other, donor, abund) for genotype-aware rho
-(Gap 5); overrides count-based rho when present.</p></dd>
-
-
-<dt id="arg-basis">basis<a class="anchor" aria-label="anchor" href="#arg-basis"></a></dt>
-<dd><p>optional genes x K program basis; if given, returns a lysis
-diagnostic (Gap 4).</p></dd>
-
-
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>print a short run summary.</p></dd>
 
@@ -163,14 +138,13 @@ diagnostic (Gap 4).</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>an object of class <code>decant</code>: a list with $corrected (same class as
-the input; + $corrected_unspliced/$corrected_spliced in splice mode),
-$rho, $rho_diagnostics (per-cluster, from <code><a href="estimate_rho_cluster.html">estimate_rho_cluster()</a></code>),
+the input), $rho, $rho_diagnostics (per-cluster, from <code><a href="estimate_rho_cluster.html">estimate_rho_cluster()</a></code>),
 $identifiability (per cluster: cosine and Gram condition number kappa
 between the cluster and the soup, Jensen-Shannon divergence, Fisher
 information per UMI and its effective number of genes, rho's standard
 error and 95% CI width, and whether it is weak, why, and what was done;
 NULL when rho was supplied),
-$ambient (genes x samples), $clusters, $lysis (if basis), $modules.</p>
+$ambient (genes x samples), $clusters, $modules.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

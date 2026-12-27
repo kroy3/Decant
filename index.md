@@ -3,9 +3,10 @@
 [![Documentation
 Status](https://readthedocs.org/projects/decant/badge/?version=latest)](https://decant.readthedocs.io/en/latest/)
 
-Ambient RNA decontamination for single-cell and single-nucleus RNA-seq,
-with a differential expression test that models ambient RNA instead of
-subtracting it. No other ambient RNA tool we found offers one.
+Contamination-aware differential expression for single-cell and
+single-nucleus RNA-seq: which hits are real, and which come from ambient
+RNA? Decant models ambient RNA inside the test instead of subtracting it
+first. No other ambient RNA tool we found offers this.
 
 ## Documentation
 
@@ -38,10 +39,12 @@ wiki](https://github.com/kroy3/Decant/wiki).
     RNA, and its uncertainty, inside the negative binomial model:
     `mu = native expression + ambient`. It supports covariates and is
     robust to outlier samples in large cohorts. **Status:
-    experimental.** With shuffled labels on three real datasets it now
-    rarely reports false hits, a little more often than standard edgeR;
-    it has not yet been shown to beat a standard test on real data (see
-    [Limits](#limits)).
+    experimental.** On real nuclei given a known extra dose of their own
+    ambient RNA, it was the only one of seven methods that kept false
+    calls under 10% in every setting (see [How it
+    compares](#how-it-compares)). It has not yet been shown to remove
+    ambient-driven hits that arise naturally in a case/control study
+    (see [Limits](#limits)).
 2.  **Correction that decides whether a gene is expressed at all**
     (`bayes_absent`, the default). For each gene in each cluster it
     computes the probability that the cluster does not express the gene,
@@ -169,20 +172,54 @@ scAR remove, and it is as fast as the fastest tool. DecontX removes 5 to
 9 points more of the ambient-compatible counts. Details and caveats:
 [`validation/BENCHMARK.md`](https://kroy3.github.io/Decant/validation/BENCHMARK.md).
 
+### Differential expression: real nuclei, known ambient dose
+
+Nuclei from nine control donors (GSE190015, brain), split into two arms
+24 ways. One arm gained about 15% extra RNA drawn from each donor’s own
+empty droplets, and 200 genes per cell type were halved in one arm, so
+every other call is false. The protocol was fixed before the test was
+run. Each cell shows **false calls among all calls / true changes
+found**, at FDR \< 0.05.
+
+|  | astrocytes | oligodendrocytes | microglia (primary) |
+|----|----|----|----|
+| **`ambient_de`** | 6% / **26%** | 4% / **57%** | 7% / 1% |
+| SoupX, then edgeR | 2% / 13% | 4% / 43% | 4% / 0% |
+| DecontX, then edgeR | 14% / 17% | 6% / 53% | 65% / 2% |
+| Decant’s own correction, then edgeR | 14% / 11% | 14% / 31% | 16% / 1% |
+| edgeR + Bioconductor’s ambient filter | 21% / 8% | 8% / 14% | 15% / 2% |
+| FastCAR, then edgeR | 39% / 26% | 19% / 43% | 81% / 4% |
+| edgeR, uncorrected | 39% / 26% | 20% / 44% | 80% / 4% |
+
+- **The primary test, microglia, came out level with SoupX then edgeR.**
+  There were too few microglia for any method to find the true changes.
+- In the two larger cell types `ambient_de` found more true changes than
+  SoupX then edgeR in every split. Its lead over DecontX in
+  oligodendrocytes is small.
+- Across four conditions and three cell types, `ambient_de` stayed under
+  10% false calls in 12 of 12, SoupX in 10, DecontX in 7.
+- **For differential expression, use
+  [`ambient_de()`](https://kroy3.github.io/Decant/reference/ambient_de.md),
+  not Decant’s corrected counts:** those gave 28 and 64 false calls per
+  split in the two larger types.
+- CellBender was not run. The dose was planted, in one tissue. Details:
+  [`validation/BENCHMARK.md`](https://kroy3.github.io/Decant/validation/BENCHMARK.md),
+  section 3f.
+
 ### Differential expression (simulated case/control studies)
 
 |  | leaked genes called (of 80), 6 vs 6 | null false-positive rate, 6 vs 6 | null false-positive rate, 50 vs 50, confounding batch |
 |----|----|----|----|
 | **`ambient_de`** | **0** | **0.05** | **0.05** |
-| SoupX, then edgeR | 1.5 | 0.04 | not run |
+| DecontX, then edgeR | 1 | 0.05 | not run |
+| SoupX, then edgeR | 2.5 | 0.04 | not run |
 | naive edgeR | 53 | 0.22 | 0.45 |
 | naive Wilcoxon | not run | not run | 0.46 |
 | subtract ambient, then Wilcoxon | not run | not run | 0.14 |
 
 Nominal false-positive rate 0.05. In the 6 vs 6 study, correcting with
-Decant’s `bayes` rule and then running edgeR was as good as
-`ambient_de`; `ambient_de` is the option that stays valid with
-covariates such as batch.
+Decant and then running edgeR was as good as `ambient_de`; on real
+nuclei it was not (above).
 
 **Calibration on real data.** Condition labels shuffled between donors
 so that there is nothing to find, 24 shuffles per cell type. A
@@ -273,16 +310,16 @@ subset(res, ambient_driven)   # hits a standard pipeline reports that the soup e
   `rho`; the number it reports in that case is not reliable.
 - Memory: about 9.5 GB for 11,000 cells and 1.9 million empty droplets.
 - **[`ambient_de()`](https://kroy3.github.io/Decant/reference/ambient_de.md)
-  is experimental.** On real data it has been checked for calibration
-  only (three datasets, shuffled labels); before this release it failed
-  in pancreas ductal cells. That it removes ambient-driven hits a
-  standard test reports is shown only in simulation, from a simulator
-  that follows the model’s own mechanism. Two pre-registered real-data
-  tests (pancreas, T1D vs control; brain regions within donors) could
-  not show it: the standard test found no ambient-driven hits to remove
-  (`validation/BENCHMARK.md`, 3c and 3d). Until there is real-data
-  evidence, report `ambient_de` hits together with a standard pseudobulk
-  test. Analyses made with earlier versions should be rerun.
+  is experimental.** Before this release it was not calibrated in
+  pancreas ductal cells; in microglia, 7 to 9% of its calls were false
+  at a nominal 5%. That it removes ambient-driven hits a standard test
+  reports is shown in simulation and on real nuclei with a planted dose,
+  not yet on differences that arise naturally. Two pre-registered
+  real-data tests (pancreas, T1D vs control; brain regions within
+  donors) could not show it: the standard test found no ambient-driven
+  hits to remove (`validation/BENCHMARK.md`, 3c and 3d). Until there is
+  real-data evidence, report `ambient_de` hits together with a standard
+  pseudobulk test. Analyses made with earlier versions should be rerun.
 - **[`chirp()`](https://kroy3.github.io/Decant/reference/chirp.md) is
   experimental and untested on real data.** On simulated data it made no
   false sender calls where the 10% detection rule made 608-944 and
@@ -292,6 +329,11 @@ subset(res, ambient_driven)   # hits a standard pipeline reports that the soup e
   `rho` at half its true value it made up to 100 false calls.
 - Empty droplets that over-represent genes the cells also express are
   not detected and make the contamination estimate too low.
+
+Four modules outside this focus (splice-aware correction, hierarchical
+soup pooling, genotype-based contamination, lysis diagnostic) are in
+[`parked/`](https://kroy3.github.io/Decant/parked) and are no longer
+part of the package.
 
 The full scorecard, design notes and history are in
 [`validation/SCORECARD.md`](https://kroy3.github.io/Decant/validation/SCORECARD.md);

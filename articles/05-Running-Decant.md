@@ -33,8 +33,6 @@ res
 | `rho` | `NULL` | Your own contamination fraction, one value or one per cell; skips estimation |
 | `correction` | `"bayes_absent"` | Correction rule ([Chapter 7](https://kroy3.github.io/Decant/articles/07-Estimation-and-Correction.md)) |
 | `sample_of` | `NULL` | Sample of each cell, when `empties` is a list |
-| `obs_unspliced`, `obs_spliced`, `empties_unspliced`, `empties_spliced` | `NULL` | Velocity layers ([Chapter 10](https://kroy3.github.io/Decant/articles/10-Splice-Aware-and-Genotype-Modules.md)) |
-| `allelic` | `NULL` | Genotype data for contamination estimation ([Chapter 10](https://kroy3.github.io/Decant/articles/10-Splice-Aware-and-Genotype-Modules.md)) |
 | `verbose` | `FALSE` | Print a short summary while running |
 
 ## 5.3 The result object
@@ -43,8 +41,8 @@ res
 
 names(res)
 #> [1] "rho"                "rho_diagnostics"    "soup_mismatch"     
-#> [4] "rho_unidentifiable" "ambient"            "clusters"          
-#> [7] "corrected"          "modules"           
+#> [4] "rho_unidentifiable" "identifiability"    "ambient"           
+#> [7] "clusters"           "corrected"          "modules"           
 ```
 
 | Element | Content |
@@ -54,6 +52,7 @@ names(res)
 | `rho_diagnostics` | One row per cluster: its rho and how well it was determined |
 | `soup_mismatch` | `TRUE` if much of the soup is in genes no cell contains ([Chapter 11](https://kroy3.github.io/Decant/articles/11-Diagnostics-and-Troubleshooting.md)) |
 | `rho_unidentifiable` | `TRUE` if contamination could not be estimated from the data; supply `rho` ([Chapter 11.4](https://kroy3.github.io/Decant/articles/11-Diagnostics-and-Troubleshooting.md)) |
+| `identifiability` | One row per cluster: how close its profile is to the soup (`cosine`, `kappa`, `js`), the information about rho (`fisher_umi`, `n_eff`), rho’s standard error and 95% interval width, and whether rho is weakly identified, why, and what was done ([Chapter 11.3](https://kroy3.github.io/Decant/articles/11-Diagnostics-and-Troubleshooting.md)) |
 | `ambient` | The soup profile, genes × samples |
 | `clusters` | The cluster labels used |
 | `modules` | The steps that ran |

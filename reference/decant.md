@@ -14,12 +14,6 @@ decant(
   rho = NULL,
   correction = c("bayes_absent", "bayes_cell", "bayes", "subtract", "redistribute"),
   cap_test = c("entry", "cluster", "hybrid"),
-  obs_unspliced = NULL,
-  obs_spliced = NULL,
-  empties_unspliced = NULL,
-  empties_spliced = NULL,
-  allelic = NULL,
-  basis = NULL,
   verbose = FALSE
 )
 ```
@@ -33,8 +27,8 @@ decant(
 - empties:
 
   EITHER a genes x droplets matrix (single sample) OR a list of such
-  matrices, one per sample, which triggers hierarchical pooling (Gap 3).
-  Each may instead be a
+  matrices, one per sample; each sample's cells are then corrected with
+  that sample's own soup. Each may instead be a
   [`soup_summary()`](https://kroy3.github.io/Decant/reference/soup_summary.md)
   (O(genes) statistics of the empty droplets), e.g. from
   [`read_10x_streaming()`](https://kroy3.github.io/Decant/reference/read_10x_streaming.md),
@@ -85,26 +79,6 @@ decant(
   be ambient is applied; see
   [`correct_counts()`](https://kroy3.github.io/Decant/reference/correct_counts.md).
 
-- obs_unspliced, obs_spliced:
-
-  genes x cells layers; if both given with empty layers, correction is
-  splice-aware (Gap 1).
-
-- empties_unspliced, empties_spliced:
-
-  layer-resolved empties (matrix or list per sample), required for
-  splice-aware mode.
-
-- allelic:
-
-  optional list(own, other, donor, abund) for genotype-aware rho (Gap
-  5); overrides count-based rho when present.
-
-- basis:
-
-  optional genes x K program basis; if given, returns a lysis diagnostic
-  (Gap 4).
-
 - verbose:
 
   print a short run summary.
@@ -112,12 +86,11 @@ decant(
 ## Value
 
 an object of class `decant`: a list with \$corrected (same class as the
-input; + \$corrected_unspliced/\$corrected_spliced in splice mode),
-\$rho, \$rho_diagnostics (per-cluster, from
+input), \$rho, \$rho_diagnostics (per-cluster, from
 [`estimate_rho_cluster()`](https://kroy3.github.io/Decant/reference/estimate_rho_cluster.md)),
 \$identifiability (per cluster: cosine and Gram condition number kappa
 between the cluster and the soup, Jensen-Shannon divergence, Fisher
 information per UMI and its effective number of genes, rho's standard
 error and 95% CI width, and whether it is weak, why, and what was done;
 NULL when rho was supplied), \$ambient (genes x samples), \$clusters,
-\$lysis (if basis), \$modules.
+\$modules.

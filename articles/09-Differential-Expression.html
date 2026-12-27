@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/07-Estimation-and-Correction.html">Chapter 7. Estimation and Correction</a></li>
     <li><a class="dropdown-item" href="../articles/08-Multi-Sample-Experiments.html">Chapter 8. Multi-Sample Experiments</a></li>
     <li><a class="dropdown-item" href="../articles/09-Differential-Expression.html">Chapter 9. Differential Expression</a></li>
-    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Splice-Aware and Genotype Modules</a></li>
+    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Parked Modules</a></li>
     <li><a class="dropdown-item" href="../articles/11-Diagnostics-and-Troubleshooting.html">Chapter 11. Diagnostics and Troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/12-Validation-and-Benchmarks.html">Chapter 12. Validation and Benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/13-Function-Reference.html">Chapter 13. Function Reference</a></li>
@@ -346,11 +346,12 @@ find, on three real datasets (two brain, one pancreas; 168 tests) it
 reported a gene in 20 tests, never more than 9 genes; naive edgeR in 8.
 Earlier versions did far worse (up to 2,300 genes) and analyses made
 with them should be rerun. That it removes ambient-driven hits a
-standard test reports is shown only in simulation; a pre-registered
-real-data test was null, because the standard test found none. Report
-its hits together with a standard pseudobulk test, and check your own
-data the same way: shuffle the condition labels between samples and
-count the hits.</li>
+standard test reports is shown in simulation and on real nuclei given a
+known extra dose of ambient RNA (<a href="12-Validation-and-Benchmarks.html">Chapter 12</a>), not yet on
+differences that arise naturally: two such tests were null, because the
+standard test found no hits to remove. Report its hits together with a
+standard pseudobulk test, and check your own data the same way: shuffle
+the condition labels between samples and count the hits.</li>
 <li>If <code><a href="../reference/ambient_de.html">ambient_de()</a></code> warns that a sample’s ambient fraction
 is implausible, that sample’s pseudobulk looks too much like the soup to
 measure its contamination (often a cell type close to the dominant one,
@@ -361,13 +362,17 @@ unreliable.</li>
 uncertain and some leakage returns.</li>
 <li>With three samples per group, power is lower than with six.</li>
 <li>Correcting counts with a good tool and then testing performs
-similarly on the same simulations; <code><a href="../reference/ambient_de.html">ambient_de()</a></code> has the
-advantage when the design includes covariates such as batch.</li>
+similarly in simulation. On real nuclei with a known dose,
+<code><a href="../reference/ambient_de.html">ambient_de()</a></code> found more true changes than SoupX then edgeR
+in two of three cell types and was level in the third.</li>
+<li>Do not test counts corrected by <code><a href="../reference/decant.html">decant()</a></code> when
+conditions may differ in ambient RNA. On the same real nuclei that gave
+many false calls.</li>
 </ul>
 <hr>
 <p><strong>Previous:</strong> <a href="08-Multi-Sample-Experiments.html">Chapter 8, Multi-Sample
-Experiments</a> | <strong>Next:</strong> <a href="10-Splice-Aware-and-Genotype-Modules.html">Chapter 10,
-Splice-Aware and Genotype Modules</a></p>
+Experiments</a> | <strong>Next:</strong> <a href="10-Splice-Aware-and-Genotype-Modules.html">Chapter 10, Parked
+Modules</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Benchmark-First Toolkit for Ambient RNA Decontamination Research • Decant</title>
+<title>Contamination-Aware Differential Expression for Single-Cell RNA-Seq • Decant</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
-<meta property="og:title" content="Benchmark-First Toolkit for Ambient RNA Decontamination Research">
-<meta name="description" content="A research toolkit for developing and honestly evaluating ambient RNA decontamination methods for single-cell and single-nucleus RNA-seq. Ships a ground-truth simulator with stress settings, a calibrated cluster-pooled contamination-fraction estimator, sparse-matrix-safe mass-conserving correction that cannot fabricate counts, splice-aware layer correction for RNA velocity, hierarchical multi-sample soup pooling, genotype-aware contamination estimation, and a metric suite mirroring the published benchmarks. Every component is enabled by default only after it passes a falsification gate against ground truth.">
-<meta property="og:description" content="A research toolkit for developing and honestly evaluating ambient RNA decontamination methods for single-cell and single-nucleus RNA-seq. Ships a ground-truth simulator with stress settings, a calibrated cluster-pooled contamination-fraction estimator, sparse-matrix-safe mass-conserving correction that cannot fabricate counts, splice-aware layer correction for RNA velocity, hierarchical multi-sample soup pooling, genotype-aware contamination estimation, and a metric suite mirroring the published benchmarks. Every component is enabled by default only after it passes a falsification gate against ground truth.">
+<meta property="og:title" content="Contamination-Aware Differential Expression for Single-Cell RNA-Seq">
+<meta name="description" content="A research toolkit for developing and honestly evaluating ambient RNA decontamination methods for single-cell and single-nucleus RNA-seq. Ships a ground-truth simulator with stress settings, a calibrated cluster-pooled contamination-fraction estimator, sparse-matrix-safe mass-conserving correction that cannot fabricate counts, and a metric suite mirroring the published benchmarks. Every component is enabled by default only after it passes a falsification gate against ground truth.">
+<meta property="og:description" content="A research toolkit for developing and honestly evaluating ambient RNA decontamination methods for single-cell and single-nucleus RNA-seq. Ships a ground-truth simulator with stress settings, a calibrated cluster-pooled contamination-fraction estimator, sparse-matrix-safe mass-conserving correction that cannot fabricate counts, and a metric suite mirroring the published benchmarks. Every component is enabled by default only after it passes a falsification gate against ground truth.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -46,7 +46,7 @@
     <li><a class="dropdown-item" href="articles/07-Estimation-and-Correction.html">Chapter 7. Estimation and Correction</a></li>
     <li><a class="dropdown-item" href="articles/08-Multi-Sample-Experiments.html">Chapter 8. Multi-Sample Experiments</a></li>
     <li><a class="dropdown-item" href="articles/09-Differential-Expression.html">Chapter 9. Differential Expression</a></li>
-    <li><a class="dropdown-item" href="articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Splice-Aware and Genotype Modules</a></li>
+    <li><a class="dropdown-item" href="articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Parked Modules</a></li>
     <li><a class="dropdown-item" href="articles/11-Diagnostics-and-Troubleshooting.html">Chapter 11. Diagnostics and Troubleshooting</a></li>
     <li><a class="dropdown-item" href="articles/12-Validation-and-Benchmarks.html">Chapter 12. Validation and Benchmarks</a></li>
     <li><a class="dropdown-item" href="articles/13-Function-Reference.html">Chapter 13. Function Reference</a></li>
@@ -74,7 +74,7 @@
 <div class="page-header"><h1 id="decant">Decant<a class="anchor" aria-label="anchor" href="#decant"></a>
 </h1></div>
 <p><a href="https://decant.readthedocs.io/en/latest/" class="external-link"><img src="https://readthedocs.org/projects/decant/badge/?version=latest" alt="Documentation Status"></a></p>
-<p>Ambient RNA decontamination for single-cell and single-nucleus RNA-seq, with a differential expression test that models ambient RNA instead of subtracting it. No other ambient RNA tool we found offers one.</p>
+<p>Contamination-aware differential expression for single-cell and single-nucleus RNA-seq: which hits are real, and which come from ambient RNA? Decant models ambient RNA inside the test instead of subtracting it first. No other ambient RNA tool we found offers this.</p>
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
 </h2>
@@ -132,7 +132,7 @@
 </h2>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Contamination-aware differential expression</strong> (<code><a href="reference/ambient_de.html">ambient_de()</a></code>, <code><a href="reference/DecantDE.html">DecantDE()</a></code>). When disease tissue releases more ambient RNA than controls, an abundant cell type’s disease genes leak into every other cell type and are reported as differentially expressed. Existing tools correct counts and then test. Decant puts each sample’s measured ambient RNA, and its uncertainty, inside the negative binomial model: <code>mu = native expression + ambient</code>. It supports covariates and is robust to outlier samples in large cohorts. <strong>Status: experimental.</strong> With shuffled labels on three real datasets it now rarely reports false hits, a little more often than standard edgeR; it has not yet been shown to beat a standard test on real data (see <a href="#limits">Limits</a>).</li>
+<strong>Contamination-aware differential expression</strong> (<code><a href="reference/ambient_de.html">ambient_de()</a></code>, <code><a href="reference/DecantDE.html">DecantDE()</a></code>). When disease tissue releases more ambient RNA than controls, an abundant cell type’s disease genes leak into every other cell type and are reported as differentially expressed. Existing tools correct counts and then test. Decant puts each sample’s measured ambient RNA, and its uncertainty, inside the negative binomial model: <code>mu = native expression + ambient</code>. It supports covariates and is robust to outlier samples in large cohorts. <strong>Status: experimental.</strong> On real nuclei given a known extra dose of their own ambient RNA, it was the only one of seven methods that kept false calls under 10% in every setting (see <a href="#how-it-compares">How it compares</a>). It has not yet been shown to remove ambient-driven hits that arise naturally in a case/control study (see <a href="#limits">Limits</a>).</li>
 <li>
 <strong>Correction that decides whether a gene is expressed at all</strong> (<code>bayes_absent</code>, the default). For each gene in each cluster it computes the probability that the cluster does not express the gene, from the gene’s count in the cluster against its count in the empty droplets, and removes all counts of genes it does not express. Counts far above what ambient RNA could produce in a cell (doublets, rare expressers) keep their molecules. On two 10x mixtures never used in its design it removed the most ambient RNA of every tool run here on species mixtures; in real tissue it has not yet shown a gain (see How it compares).</li>
 <li>
@@ -322,6 +322,80 @@
 <p>Decant removes more ambient-compatible counts than SoupX and AmbiDose on all three marker sets and than CellBender (as run here) on two of three. It keeps the counts that are not ambient, which DecontX, AmbiDose and scAR remove, and it is as fast as the fastest tool. DecontX removes 5 to 9 points more of the ambient-compatible counts. Details and caveats: <a href="validation/BENCHMARK.html"><code>validation/BENCHMARK.md</code></a>.</p>
 </div>
 <div class="section level3">
+<h3 id="differential-expression-real-nuclei-known-ambient-dose">Differential expression: real nuclei, known ambient dose<a class="anchor" aria-label="anchor" href="#differential-expression-real-nuclei-known-ambient-dose"></a>
+</h3>
+<p>Nuclei from nine control donors (GSE190015, brain), split into two arms 24 ways. One arm gained about 15% extra RNA drawn from each donor’s own empty droplets, and 200 genes per cell type were halved in one arm, so every other call is false. The protocol was fixed before the test was run. Each cell shows <strong>false calls among all calls / true changes found</strong>, at FDR &lt; 0.05.</p>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr>
+<th></th>
+<th>astrocytes</th>
+<th>oligodendrocytes</th>
+<th>microglia (primary)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong><code>ambient_de</code></strong></td>
+<td>6% / <strong>26%</strong>
+</td>
+<td>4% / <strong>57%</strong>
+</td>
+<td>7% / 1%</td>
+</tr>
+<tr>
+<td>SoupX, then edgeR</td>
+<td>2% / 13%</td>
+<td>4% / 43%</td>
+<td>4% / 0%</td>
+</tr>
+<tr>
+<td>DecontX, then edgeR</td>
+<td>14% / 17%</td>
+<td>6% / 53%</td>
+<td>65% / 2%</td>
+</tr>
+<tr>
+<td>Decant’s own correction, then edgeR</td>
+<td>14% / 11%</td>
+<td>14% / 31%</td>
+<td>16% / 1%</td>
+</tr>
+<tr>
+<td>edgeR + Bioconductor’s ambient filter</td>
+<td>21% / 8%</td>
+<td>8% / 14%</td>
+<td>15% / 2%</td>
+</tr>
+<tr>
+<td>FastCAR, then edgeR</td>
+<td>39% / 26%</td>
+<td>19% / 43%</td>
+<td>81% / 4%</td>
+</tr>
+<tr>
+<td>edgeR, uncorrected</td>
+<td>39% / 26%</td>
+<td>20% / 44%</td>
+<td>80% / 4%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<strong>The primary test, microglia, came out level with SoupX then edgeR.</strong> There were too few microglia for any method to find the true changes.</li>
+<li>In the two larger cell types <code>ambient_de</code> found more true changes than SoupX then edgeR in every split. Its lead over DecontX in oligodendrocytes is small.</li>
+<li>Across four conditions and three cell types, <code>ambient_de</code> stayed under 10% false calls in 12 of 12, SoupX in 10, DecontX in 7.</li>
+<li>
+<strong>For differential expression, use <code><a href="reference/ambient_de.html">ambient_de()</a></code>, not Decant’s corrected counts:</strong> those gave 28 and 64 false calls per split in the two larger types.</li>
+<li>CellBender was not run. The dose was planted, in one tissue. Details: <a href="validation/BENCHMARK.html"><code>validation/BENCHMARK.md</code></a>, section 3f.</li>
+</ul>
+</div>
+<div class="section level3">
 <h3 id="differential-expression-simulated-casecontrol-studies">Differential expression (simulated case/control studies)<a class="anchor" aria-label="anchor" href="#differential-expression-simulated-casecontrol-studies"></a>
 </h3>
 <table class="table">
@@ -345,8 +419,14 @@
 <td><strong>0.05</strong></td>
 </tr>
 <tr>
+<td>DecontX, then edgeR</td>
+<td>1</td>
+<td>0.05</td>
+<td>not run</td>
+</tr>
+<tr>
 <td>SoupX, then edgeR</td>
-<td>1.5</td>
+<td>2.5</td>
 <td>0.04</td>
 <td>not run</td>
 </tr>
@@ -370,7 +450,7 @@
 </tr>
 </tbody>
 </table>
-<p>Nominal false-positive rate 0.05. In the 6 vs 6 study, correcting with Decant’s <code>bayes</code> rule and then running edgeR was as good as <code>ambient_de</code>; <code>ambient_de</code> is the option that stays valid with covariates such as batch.</p>
+<p>Nominal false-positive rate 0.05. In the 6 vs 6 study, correcting with Decant and then running edgeR was as good as <code>ambient_de</code>; on real nuclei it was not (above).</p>
 <p><strong>Calibration on real data.</strong> Condition labels shuffled between donors so that there is nothing to find, 24 shuffles per cell type. A calibrated test reports a hit in a few shuffles, and few genes when it does.</p>
 <table class="table">
 <colgroup>
@@ -459,11 +539,12 @@
 <li>When the soup resembles the cells (a single cell type), contamination cannot be estimated from expression. Decant then warns and asks for <code>rho</code>; the number it reports in that case is not reliable.</li>
 <li>Memory: about 9.5 GB for 11,000 cells and 1.9 million empty droplets.</li>
 <li>
-<strong><code><a href="reference/ambient_de.html">ambient_de()</a></code> is experimental.</strong> On real data it has been checked for calibration only (three datasets, shuffled labels); before this release it failed in pancreas ductal cells. That it removes ambient-driven hits a standard test reports is shown only in simulation, from a simulator that follows the model’s own mechanism. Two pre-registered real-data tests (pancreas, T1D vs control; brain regions within donors) could not show it: the standard test found no ambient-driven hits to remove (<code>validation/BENCHMARK.md</code>, 3c and 3d). Until there is real-data evidence, report <code>ambient_de</code> hits together with a standard pseudobulk test. Analyses made with earlier versions should be rerun.</li>
+<strong><code><a href="reference/ambient_de.html">ambient_de()</a></code> is experimental.</strong> Before this release it was not calibrated in pancreas ductal cells; in microglia, 7 to 9% of its calls were false at a nominal 5%. That it removes ambient-driven hits a standard test reports is shown in simulation and on real nuclei with a planted dose, not yet on differences that arise naturally. Two pre-registered real-data tests (pancreas, T1D vs control; brain regions within donors) could not show it: the standard test found no ambient-driven hits to remove (<code>validation/BENCHMARK.md</code>, 3c and 3d). Until there is real-data evidence, report <code>ambient_de</code> hits together with a standard pseudobulk test. Analyses made with earlier versions should be rerun.</li>
 <li>
 <strong><code><a href="reference/chirp.html">chirp()</a></code> is experimental and untested on real data.</strong> On simulated data it made no false sender calls where the 10% detection rule made 608-944 and correcting with <code>bayes_cell</code> first still left 70-388. The simulator matches its model, CellChat and CellPhoneDB were not run, and it misses most pairs expressed at 5-20 per 10k. It relies on <code>rho</code>; with <code>rho</code> at half its true value it made up to 100 false calls.</li>
 <li>Empty droplets that over-represent genes the cells also express are not detected and make the contamination estimate too low.</li>
 </ul>
+<p>Four modules outside this focus (splice-aware correction, hierarchical soup pooling, genotype-based contamination, lysis diagnostic) are in <a href="parked"><code>parked/</code></a> and are no longer part of the package.</p>
 <p>The full scorecard, design notes and history are in <a href="validation/SCORECARD.html"><code>validation/SCORECARD.md</code></a>; changes are in <a href="NEWS.html"><code>NEWS.md</code></a>.</p>
 </div>
 <div class="section level2">

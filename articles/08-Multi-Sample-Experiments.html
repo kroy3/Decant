@@ -44,7 +44,7 @@
     <li><a class="dropdown-item" href="../articles/07-Estimation-and-Correction.html">Chapter 7. Estimation and Correction</a></li>
     <li><a class="dropdown-item" href="../articles/08-Multi-Sample-Experiments.html">Chapter 8. Multi-Sample Experiments</a></li>
     <li><a class="dropdown-item" href="../articles/09-Differential-Expression.html">Chapter 9. Differential Expression</a></li>
-    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Splice-Aware and Genotype Modules</a></li>
+    <li><a class="dropdown-item" href="../articles/10-Splice-Aware-and-Genotype-Modules.html">Chapter 10. Parked Modules</a></li>
     <li><a class="dropdown-item" href="../articles/11-Diagnostics-and-Troubleshooting.html">Chapter 11. Diagnostics and Troubleshooting</a></li>
     <li><a class="dropdown-item" href="../articles/12-Validation-and-Benchmarks.html">Chapter 12. Validation and Benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/13-Function-Reference.html">Chapter 13. Function Reference</a></li>
@@ -94,10 +94,11 @@ Decant gives every sample its own soup profile.</p>
 donors, or a control and a treated sample, can have quite different
 soups. Using one pooled soup for all of them over-corrects some genes in
 one sample and under-corrects them in another.</p>
-<p>At the same time, a sample with few empty droplets gives a noisy
-soup. Decant handles both problems with <strong>partial
-pooling</strong>: a sample with many empty droplets keeps its own soup,
-and a sample with few is pulled towards the average of all samples.</p>
+<p>A sample with few empty droplets gives a noisy soup. Decant warns
+when there are fewer than 100. For differential expression,
+<code><a href="../reference/ambient_de.html">ambient_de()</a></code> handles this itself: it shrinks a poorly
+measured soup towards the other samples and carries its uncertainty into
+the test (<a href="09-Differential-Expression.html">Chapter 9</a>).</p>
 </div>
 <div class="section level2">
 <h2 id="running-several-samples">8.2 Running several samples<a class="anchor" aria-label="anchor" href="#running-several-samples"></a>
@@ -113,8 +114,8 @@ and a sample with few is pulled towards the average of all samples.</p>
 <span>              sample_of <span class="op">=</span> <span class="va">mm</span><span class="op">$</span><span class="va">sample_of</span>, clusters <span class="op">=</span> <span class="va">mm</span><span class="op">$</span><span class="va">labels</span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
 <span><span class="co">#&gt; &lt;decant&gt; 600 genes x 1500 cells</span></span>
-<span><span class="co">#&gt;   modules : hierarchical_ambient, cluster_rho, correction_bayes_absent</span></span>
-<span><span class="co">#&gt;   rho     : median 0.203 (10%-90%: 0.115-0.315)</span></span></code></pre></div>
+<span><span class="co">#&gt;   modules : per_sample_ambient, cluster_rho, correction_bayes_absent</span></span>
+<span><span class="co">#&gt;   rho     : median 0.204 (10%-90%: 0.115-0.315)</span></span></code></pre></div>
 <ul>
 <li>
 <code><a href="../reference/simulate_multimodal.html">simulate_multimodal()</a></code> simulates six samples. Half have
@@ -124,7 +125,7 @@ second line adds them to get total counts per empty droplet.</li>
 <li>
 <code>empties</code> is a <strong>list with one matrix per
 sample</strong>. Passing a list is what switches on per-sample soups
-(<code>hierarchical_ambient</code> in <code>modules</code>).</li>
+(<code>per_sample_ambient</code> in <code>modules</code>).</li>
 <li>
 <code>sample_of</code> gives the sample of each cell, as a number
 matching the position in the list, or as a name matching
@@ -140,7 +141,7 @@ matching the position in the list, or as a name matching
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>estimated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">rho</span>, <span class="va">mm</span><span class="op">$</span><span class="va">sample_of</span>, <span class="va">median</span><span class="op">)</span>,</span>
 <span>            true      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">mm</span><span class="op">$</span><span class="va">rho_true</span>, <span class="va">mm</span><span class="op">$</span><span class="va">sample_of</span>, <span class="va">median</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;               1     2     3     4     5     6</span></span>
-<span><span class="co">#&gt; estimated 0.208 0.214 0.200 0.194 0.204 0.204</span></span>
+<span><span class="co">#&gt; estimated 0.207 0.214 0.199 0.195 0.203 0.207</span></span>
 <span><span class="co">#&gt; true      0.197 0.195 0.186 0.183 0.191 0.195</span></span></code></pre></div>
 <ul>
 <li>
@@ -151,35 +152,7 @@ truth, and no worse for the samples with only 300 empty droplets.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="the-pooled-soups-directly">8.4 The pooled soups directly<a class="anchor" aria-label="anchor" href="#the-pooled-soups-directly"></a>
-</h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pooled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pool_soup.html">pool_soup</a></span><span class="op">(</span><span class="va">empties</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pooled</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "pooled"      "independent" "lambda"      "mass"</span></span>
-<span><span class="va">pooled</span><span class="op">$</span><span class="va">mass</span></span>
-<span><span class="co">#&gt; [1] 75064  7432 74846  7554 75017  7575</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">pooled</span><span class="op">$</span><span class="va">lambda</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.65 0.15 0.64 0.15 0.65 0.16</span></span></code></pre></div>
-<ul>
-<li>
-<code><a href="../reference/pool_soup.html">pool_soup()</a></code> is the function <code><a href="../reference/decant.html">decant()</a></code> uses
-internally.</li>
-<li>
-<code>independent</code> holds each sample’s own soup and
-<code>pooled</code> the soups after partial pooling.</li>
-<li>
-<code>mass</code> is the number of UMIs in each sample’s empty
-droplets.</li>
-<li>
-<code>lambda</code> is the weight each sample’s own soup receives;
-the rest comes from the average of all samples. Samples with ten times
-fewer soup UMIs (2, 4 and 6) rely on their own soup for only 15% and
-borrow the rest.</li>
-</ul>
-</div>
-<div class="section level2">
-<h2 id="with-seurat">8.5 With Seurat<a class="anchor" aria-label="anchor" href="#with-seurat"></a>
+<h2 id="with-seurat">8.4 With Seurat<a class="anchor" aria-label="anchor" href="#with-seurat"></a>
 </h2>
 <p><code><a href="../reference/RunDecant.html">RunDecant()</a></code> does the same when given one raw matrix per
 sample and a sample column (<a href="06-Seurat-Integration.html">Chapter
