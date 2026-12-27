@@ -78,22 +78,26 @@ Three rules hold throughout:
 
 ### Differential expression
 
-Real nuclei from nine control donors, with about 15% extra ambient RNA added to
-one arm and 200 genes per cell type changed. Every other call is false. Each
-cell shows false calls among all calls / true changes found.
+To know the right answer, we took nuclei from nine control donors, split the
+donors into two groups, halved 200 genes per cell type in one group or the
+other, and gave every nucleus in one group about 15% extra ambient RNA. A
+perfect method would report those 200 genes and nothing else.
 
-| | astrocytes | oligodendrocytes | microglia (primary) |
+| Genes reported: real / false | astrocytes | oligodendrocytes | microglia |
 |---|---|---|---|
-| **`ambient_de`** | 6% / **26%** | 4% / **57%** | 7% / 1% |
-| SoupX, then edgeR | 2% / 13% | 4% / 43% | 4% / 0% |
-| DecontX, then edgeR | 14% / 17% | 6% / 53% | 65% / 2% |
-| Decant's own correction, then edgeR | 14% / 11% | 14% / 31% | 16% / 1% |
-| edgeR, uncorrected | 39% / 26% | 20% / 44% | 80% / 4% |
+| **`ambient_de`** | **51 / 4** | **114 / 5** | 2 / 2 |
+| SoupX, then edgeR | 25 / 1 | 86 / 4 | &lt;1 / &lt;1 |
+| DecontX, then edgeR | 33 / 13 | 106 / 9 | 3 / 16 |
+| `decant()`, then edgeR | 22 / 29 | 62 / 64 | 1 / 1 |
+| edgeR, ambient RNA ignored | 51 / 146 | 88 / 65 | 8 / 52 |
+| reference: edgeR, no RNA added | 28 / 2 | 89 / 6 | &lt;1 / &lt;1 |
 
-Microglia, the primary test, came out level with SoupX then edgeR: there were
-too few for any method to find the true changes. **Test raw counts with
-`ambient_de()`, not counts corrected by `decant()`.** More methods and
-conditions are in [Validation and Benchmarks](guide/12-Validation-and-Benchmarks.md).
+In astrocytes, ignoring ambient RNA gives 51 real genes among 146 false ones.
+SoupX removes the false genes but loses half of the real ones; `ambient_de()`
+keeps the 51 and reports 4 false. Microglia, the main test, is a tie with SoupX:
+there were too few for any method. **Give `ambient_de()` raw counts, not counts
+corrected by `decant()`.** The full explanation is in
+[Validation and Benchmarks](guide/12-Validation-and-Benchmarks.md).
 
 ### Corrected counts
 

@@ -1366,6 +1366,8 @@ High dose (about 15% of counts), mean of 24 splits:
 | FastCAR, then edgeR | 146.2 / 0.389 / 0.257 | 63.5 / 0.194 / 0.430 | 48.3 / 0.810 / 0.038 |
 | reference: edgeR, nothing planted | 2.0 / 0.037 / 0.138 | 6.0 / 0.043 / 0.446 | 0.3 / 0.059 / 0.005 |
 
+![False discovery proportion and power, every split](results/planted_ambient_splits.png)
+
 FDP: share of a split's calls that are false. Power: share of the 200 changed
 genes called in the right direction.
 
