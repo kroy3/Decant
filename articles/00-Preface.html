@@ -84,8 +84,8 @@
     
     
 <!-- Generated from wiki/ by scripts/build_user_guide.R. Edit the wiki page, not this file. -->
-<p><strong>Ambient RNA decontamination for single-cell and
-single-nucleus RNA-seq</strong></p>
+<p><strong>Contamination-aware differential expression for single-cell
+and single-nucleus RNA-seq</strong></p>
 <hr>
 <div class="section level2">
 <h2 id="preface">Preface<a class="anchor" aria-label="anchor" href="#preface"></a>
@@ -98,8 +98,12 @@ RNA</em> or the <em>soup</em>, adds the expression of abundant cell
 types to every other cell. Marker genes then appear where they do not
 belong, rare populations look like mixtures, and differential expression
 can report the soup instead of biology.</p>
-<p>Decant estimates how much of each cell’s signal is ambient and
-removes it. It is designed around three principles:</p>
+<p>Decant answers one question: which differential expression hits are
+real, and which come from ambient RNA? Its test,
+<code><a href="../reference/ambient_de.html">ambient_de()</a></code>, models each sample’s soup instead of removing
+it first (<a href="09-Differential-Expression.html">Chapter 9</a>).
+Decant can also estimate how much of each cell’s signal is ambient and
+remove it from the counts. It is designed around three principles:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Measure the soup, do not guess it.</strong> The ambient
@@ -113,9 +117,6 @@ signal that was not in the input.</li>
 only after it passes a test against data with a known answer, and the
 results are reported whether they favour Decant or not.</li>
 </ol>
-<p>Decant also provides contamination-aware differential expression,
-which models the soup inside the statistical test instead of removing it
-first.</p>
 <div class="section level3">
 <h3 id="who-this-guide-is-for">Who this guide is for<a class="anchor" aria-label="anchor" href="#who-this-guide-is-for"></a>
 </h3>
