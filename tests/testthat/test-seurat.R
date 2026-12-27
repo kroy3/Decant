@@ -61,7 +61,7 @@ test_that("multi-sample merged object with split v5 layers", {
   out <- RunDecant(m, raw = list(A = a$raw, B = b$raw), sample_col = "sample",
                    clusters = "type")
   expect_equal(ncol(out[["Decant"]]), ncol(m))
-  expect_true("hierarchical_ambient" %in% Misc(out, "decant")$modules)
+  expect_true("per_sample_ambient" %in% Misc(out, "decant")$modules)
   expect_equal(ncol(Misc(out, "decant")$ambient), 2)
 })
 

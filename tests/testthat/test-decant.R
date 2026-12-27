@@ -21,20 +21,23 @@ test_that("user-supplied clusters and rho are respected", {
   expect_equal(res2$rho, rep(0.1, ncol(sim$observed)))
 })
 
-test_that("multi-sample and splice-aware modes run", {
+test_that("each sample is corrected with its own soup", {
   sim <- simulate_multimodal(n_genes = 300, n_types = 4, n_cells = 300, n_samples = 3,
                              empty_per_sample = c(800, 800, 100), seed = 2)
   emp_tot <- lapply(sim$empties, function(e) e$unspliced + e$spliced)
-  res <- decant(sim$obs_total, emp_tot, sample_of = sim$sample_of, k = 4,
-                obs_unspliced = sim$obs_unspliced, obs_spliced = sim$obs_spliced,
-                empties_unspliced = lapply(sim$empties, `[[`, "unspliced"),
-                empties_spliced = lapply(sim$empties, `[[`, "spliced"))
-  expect_true(all(c("hierarchical_ambient", "splice_aware_correction") %in% res$modules))
-  expect_true(all(res$corrected_unspliced <= sim$obs_unspliced))
+  res <- decant(sim$obs_total, emp_tot, sample_of = sim$sample_of, k = 4)
+  expect_true("per_sample_ambient" %in% res$modules)
   expect_equal(ncol(res$ambient), 3)
+  expect_true(all(res$corrected <= sim$obs_total))
+  one <- decant(sim$obs_total, emp_tot[[3]], rho = 0.1, clusters = sim$labels)
+  expect_equal(unname(one$ambient[, 1]), rowSums(emp_tot[[3]]) / sum(emp_tot[[3]]), ignore_attr = TRUE)
+})
 
-  res_ns <- decant(sim$obs_total, emp_tot, sample_of = sim$sample_of, k = 4)
-  expect_true(all(res_ns$corrected <= sim$obs_total))
+test_that("parked modules are no longer reachable from decant()", {
+  sim <- small_sim()
+  expect_error(decant(sim$observed, sim$empty, allelic = list()), "unused argument")
+  expect_false(any(c("correct_splice_aware", "pool_soup", "estimate_rho_allelic", "ambient_structured") %in%
+                     getNamespaceExports("Decant")))
 })
 
 test_that("bad inputs fail loudly", {

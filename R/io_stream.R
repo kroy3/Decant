@@ -8,7 +8,7 @@
 
 #' Summary statistics of empty droplets (a streamed soup).
 #'
-#' An O(genes) summary that [decant()], [ambient_global()] and [pool_soup()]
+#' An O(genes) summary that [decant()] and [ambient_global()]
 #' accept in place of an empty-droplet matrix. Build it from a matrix with
 #' [soup_summary()] or, without ever loading the empties, with
 #' [read_10x_streaming()].

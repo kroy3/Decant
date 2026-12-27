@@ -6,13 +6,14 @@
 ## warning, not wired into the main path.
 ##
 ## Sparse inputs (dgCMatrix) stay sparse throughout; no dense genes x cells
-## intermediate is built on the default (non-splice) path.
+## intermediate is built on the main path.
 
 #' Run Decant.
 #'
 #' @param obs_total genes x cells total counts (base matrix or dgCMatrix).
 #' @param empties EITHER a genes x droplets matrix (single sample) OR a list of
-#'   such matrices, one per sample, which triggers hierarchical pooling (Gap 3).
+#'   such matrices, one per sample; each sample's cells are then corrected with
+#'   that sample's own soup.
 #'   Each may instead be a [soup_summary()] (O(genes) statistics of the empty
 #'   droplets), e.g. from [read_10x_streaming()], which never loads the
 #'   empties. See [split_droplets()] to obtain matrices from a raw 10x matrix.
@@ -38,31 +39,20 @@
 #' @param cap_test for "bayes_cell" ("bayes_absent" always uses "hybrid"): "entry", "cluster" or "hybrid", how the test that
 #'   sets aside counts too high to be ambient is applied; see
 #'   [correct_counts()].
-#' @param obs_unspliced,obs_spliced genes x cells layers; if both given with
-#'   empty layers, correction is splice-aware (Gap 1).
-#' @param empties_unspliced,empties_spliced layer-resolved empties (matrix or
-#'   list per sample), required for splice-aware mode.
-#' @param allelic optional list(own, other, donor, abund) for genotype-aware rho
-#'   (Gap 5); overrides count-based rho when present.
-#' @param basis optional genes x K program basis; if given, returns a lysis
-#'   diagnostic (Gap 4).
 #' @param verbose print a short run summary.
 #' @return an object of class `decant`: a list with $corrected (same class as
-#'   the input; + $corrected_unspliced/$corrected_spliced in splice mode),
-#'   $rho, $rho_diagnostics (per-cluster, from [estimate_rho_cluster()]),
+#'   the input), $rho, $rho_diagnostics (per-cluster, from [estimate_rho_cluster()]),
 #'   $identifiability (per cluster: cosine and Gram condition number kappa
 #'   between the cluster and the soup, Jensen-Shannon divergence, Fisher
 #'   information per UMI and its effective number of genes, rho's standard
 #'   error and 95% CI width, and whether it is weak, why, and what was done;
 #'   NULL when rho was supplied),
-#'   $ambient (genes x samples), $clusters, $lysis (if basis), $modules.
+#'   $ambient (genes x samples), $clusters, $modules.
 #' @export
 decant <- function(obs_total, empties, sample_of = NULL, clusters = NULL, k = 8,
                    rho = NULL, correction = c("bayes_absent", "bayes_cell", "bayes", "subtract", "redistribute"),
                    cap_test = c("entry", "cluster", "hybrid"),
-                   obs_unspliced = NULL, obs_spliced = NULL,
-                   empties_unspliced = NULL, empties_spliced = NULL,
-                   allelic = NULL, basis = NULL, verbose = FALSE) {
+                   verbose = FALSE) {
   correction <- match.arg(correction); cap_test <- match.arg(cap_test)
   obs_total <- .as_counts(obs_total, "obs_total")
   modules <- character(0)
@@ -70,7 +60,7 @@ decant <- function(obs_total, empties, sample_of = NULL, clusters = NULL, k = 8,
   G <- nrow(obs_total); N <- ncol(obs_total)
   if (N < 2) stop("need at least 2 cells", call. = FALSE)
 
-  ## ---- ambient profile (hierarchical pooling if multi-sample) [GAP 3] ----
+  ## ---- ambient profile (one per sample) ----
   if (multi) {
     if (is.null(sample_of)) stop("`sample_of` is required when `empties` is a list", call. = FALSE)
     if (length(sample_of) != N) stop("length(sample_of) must equal ncol(obs_total)", call. = FALSE)
@@ -80,10 +70,9 @@ decant <- function(obs_total, empties, sample_of = NULL, clusters = NULL, k = 8,
                   else match(sample_of, if (is.null(names(empties))) unique(sample_of) else names(empties))
     if (anyNA(sample_idx) || any(sample_idx < 1L | sample_idx > length(empties)))
       stop("`sample_of` does not map onto `empties`", call. = FALSE)
-    pp <- pool_soup(empties)
-    soup_by_sample <- pp$pooled
+    soup_by_sample <- vapply(empties, ambient_global, numeric(G))
     soup_umis <- vapply(empties, .soup_umis, 1)
-    modules <- c(modules, "hierarchical_ambient")
+    modules <- c(modules, "per_sample_ambient")
   } else {
     if (!.is_soup(empties)) empties <- .as_counts(empties, "empties")
     if (.soup_nrow(empties) != G) stop("empties needs nrow(obs_total) genes", call. = FALSE)
@@ -94,7 +83,7 @@ decant <- function(obs_total, empties, sample_of = NULL, clusters = NULL, k = 8,
   rownames(soup_by_sample) <- rownames(obs_total)
 
   ## ---- clusters (needed by the rho estimator and bayes correction) ----
-  need_clusters <- (is.null(rho) && is.null(allelic)) || correction %in% c("bayes", "bayes_cell", "bayes_absent")
+  need_clusters <- is.null(rho) || correction %in% c("bayes", "bayes_cell", "bayes_absent")
   if (is.null(clusters) && need_clusters) {
     clusters <- quick_labels(obs_total, k = k)
     modules <- c(modules, "kmeans_clusters")
@@ -102,15 +91,12 @@ decant <- function(obs_total, empties, sample_of = NULL, clusters = NULL, k = 8,
   if (!is.null(clusters) && length(clusters) != N)
     stop("length(clusters) must equal ncol(obs_total)", call. = FALSE)
 
-  ## ---- per-cell rho: user > allelic [GAP 5] > cluster/absent-gene ----
+  ## ---- per-cell rho: user > cluster/absent-gene ----
   rho_diag <- NULL; mismatch <- FALSE; out_identifiability <- NULL
   if (!is.null(rho)) {
     if (length(rho) == 1L) rho <- rep(rho, N)
     if (length(rho) != N || any(rho < 0 | rho > 1)) stop("`rho` must be in [0,1], length 1 or ncol(obs_total)", call. = FALSE)
     modules <- c(modules, "user_rho")
-  } else if (!is.null(allelic)) {
-    rho <- estimate_rho_allelic(allelic)
-    modules <- c(modules, "allelic_rho")
   } else {
     ## cell-weighted mean soup (never expand to genes x cells)
     w <- tabulate(sample_idx, nbins = ncol(soup_by_sample)) / N
@@ -158,27 +144,13 @@ decant <- function(obs_total, empties, sample_of = NULL, clusters = NULL, k = 8,
   }
 
   ## ---- correction ----
-  splice_mode <- !is.null(obs_unspliced) && !is.null(obs_spliced) &&
-                 !is.null(empties_unspliced) && !is.null(empties_spliced)
   out <- list(rho = rho, rho_diagnostics = rho_diag, soup_mismatch = mismatch,
               rho_unidentifiable = if (is.null(rho_diag)) FALSE else unidentifiable,
               identifiability = out_identifiability,
               ambient = soup_by_sample,
               clusters = clusters)
 
-  if (splice_mode) {
-    eu <- if (is.list(empties_unspliced)) do.call(cbind, empties_unspliced) else empties_unspliced
-    es <- if (is.list(empties_spliced))   do.call(cbind, empties_spliced)   else empties_spliced
-    obs_unspliced <- .as_counts(obs_unspliced, "obs_unspliced")
-    obs_spliced <- .as_counts(obs_spliced, "obs_spliced")
-    sa <- correct_splice_aware(obs_unspliced, obs_spliced, eu, es, rho, drop_zeros = FALSE)
-    .check_mass(obs_unspliced, sa$unspliced)
-    .check_mass(obs_spliced, sa$spliced)
-    out$corrected_unspliced <- .drop0(sa$unspliced)
-    out$corrected_spliced   <- .drop0(sa$spliced)
-    out$corrected <- out$corrected_unspliced + out$corrected_spliced
-    modules <- c(modules, "splice_aware_correction")
-  } else if (ncol(soup_by_sample) == 1L) {
+  if (ncol(soup_by_sample) == 1L) {
     out$corrected <- correct_counts(obs_total, soup_by_sample[, 1], rho,
                                     method = correction, clusters = clusters,
                                     drop_zeros = FALSE, cap_test = cap_test, soup_umis = soup_umis[1])
@@ -198,24 +170,13 @@ decant <- function(obs_total, empties, sample_of = NULL, clusters = NULL, k = 8,
     modules <- c(modules, paste0("correction_", correction))
   }
 
-  ## ---- lysis diagnostic [GAP 4] ----
-  if (!is.null(basis)) {
-    if (if (multi) any(vapply(empties, .is_soup, NA)) else .is_soup(empties))
-      stop("`basis` (lysis diagnostic) needs empty-droplet matrices, not soup summaries", call. = FALSE)
-    st <- ambient_structured(if (multi) do.call(cbind, empties) else empties, basis)
-    out$lysis <- st$lysis
-    modules <- c(modules, "lysis_diagnostic")
-  }
-
   ## hard guarantee checks: rho in [0, 1] and, element-wise, 0 <= corrected <= raw
   ## (cheap slot comparison when sparse)
   if (anyNA(out$rho) || any(out$rho < 0 | out$rho > 1))
     stop(structure(class = c("decant_invariant_violation", "error", "condition"),
                    list(message = "internal error: rho outside [0, 1]", call = NULL)))
-  if (!splice_mode) {
-    .check_mass(obs_total, out$corrected)
-    out$corrected <- .drop0(out$corrected)
-  }
+  .check_mass(obs_total, out$corrected)
+  out$corrected <- .drop0(out$corrected)
   out$modules <- modules
   class(out) <- "decant"
   if (verbose) print(out)

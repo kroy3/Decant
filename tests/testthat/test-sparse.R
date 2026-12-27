@@ -23,18 +23,3 @@ test_that("decant keeps sparse input sparse", {
   res_d <- decant(sim$observed, sim$empty, k = 4)
   expect_equal(as.matrix(res$corrected), res_d$corrected, ignore_attr = TRUE)
 })
-
-test_that("splice-aware correction: sparse == dense, and never fabricates", {
-  sim <- simulate_multimodal(n_genes = 200, n_types = 4, n_cells = 150, n_samples = 2,
-                             empty_per_sample = c(300, 300), seed = 5)
-  eu <- do.call(cbind, lapply(sim$empties, `[[`, "unspliced"))
-  es <- do.call(cbind, lapply(sim$empties, `[[`, "spliced"))
-  rho <- rep(0.2, ncol(sim$obs_total))
-  d <- correct_splice_aware(sim$obs_unspliced, sim$obs_spliced, eu, es, rho)
-  s <- correct_splice_aware(as_sparse(sim$obs_unspliced), as_sparse(sim$obs_spliced),
-                            as_sparse(eu), as_sparse(es), rho)
-  expect_equal(as.matrix(s$unspliced), d$unspliced, ignore_attr = TRUE)
-  expect_equal(as.matrix(s$spliced), d$spliced, ignore_attr = TRUE)
-  expect_true(all(d$unspliced >= 0 & d$unspliced <= sim$obs_unspliced))
-  expect_true(all(d$spliced >= 0 & d$spliced <= sim$obs_spliced))
-})

@@ -150,9 +150,11 @@ subset(res, ambient_driven)
   one pancreas; 168 tests) it reported a gene in 20 tests, never more than 9
   genes; naive edgeR in 8. Earlier versions did far worse (up to 2,300 genes)
   and analyses made with them should be rerun. That it removes
-  ambient-driven hits a standard test reports is shown only in simulation; a
-  pre-registered real-data test was null, because the standard test found
-  none. Report its hits together with a standard pseudobulk test, and check
+  ambient-driven hits a standard test reports is shown in simulation and on
+  real nuclei given a known extra dose of ambient RNA
+  ([Chapter 12](12-Validation-and-Benchmarks)), not yet on differences that
+  arise naturally: two such tests were null, because the standard test found
+  no hits to remove. Report its hits together with a standard pseudobulk test, and check
   your own data the same way: shuffle the condition labels between samples
   and count the hits.
 - If `ambient_de()` warns that a sample's ambient fraction is implausible,
@@ -164,9 +166,12 @@ subset(res, ambient_driven)
   uncertain and some leakage returns.
 - With three samples per group, power is lower than with six.
 - Correcting counts with a good tool and then testing performs
-  similarly on the same simulations; `ambient_de()` has the advantage when
-  the design includes covariates such as batch.
+  similarly in simulation. On real nuclei with a known dose, `ambient_de()`
+  found more true changes than SoupX then edgeR in two of three cell types
+  and was level in the third.
+- Do not test counts corrected by `decant()` when conditions may differ in
+  ambient RNA. On the same real nuclei that gave many false calls.
 
 ---
 
-**Previous:** [Chapter 8, Multi-Sample Experiments](08-Multi-Sample-Experiments) | **Next:** [Chapter 10, Splice-Aware and Genotype Modules](10-Splice-Aware-and-Genotype-Modules)
+**Previous:** [Chapter 8, Multi-Sample Experiments](08-Multi-Sample-Experiments) | **Next:** [Chapter 10, Parked Modules](10-Splice-Aware-and-Genotype-Modules)

@@ -1,0 +1,241 @@
+"split","type","condition","method","tested","hits","false_hits","false_up","fdp","power","null_p05"
+1,"Astrocyte","none","full ambient_de",11869,56,0,0,0,0.28,0.0296512126146199
+1,"Astrocyte","none","ambient_de without outlier weights",11869,32,0,0,0,0.16,0.0286228468591996
+1,"Astrocyte","none","its test only, uncorrected counts",12821,32,0,0,0,0.16,0.027810791537913
+1,"Astrocyte","none","its test only, SoupX counts",12725,34,0,0,0,0.17,0.0291417165668663
+1,"Astrocyte","none","edgeR, SoupX counts",12660,23,0,0,0,0.115,0.0296950240770466
+2,"Astrocyte","none","full ambient_de",11875,49,1,0,0.0204081632653061,0.24,0.0370021413276231
+2,"Astrocyte","none","ambient_de without outlier weights",11875,35,0,0,0,0.175,0.0357173447537473
+2,"Astrocyte","none","its test only, uncorrected counts",12821,40,1,0,0.025,0.195,0.033990967435227
+2,"Astrocyte","none","its test only, SoupX counts",12725,38,1,0,0.0263157894736842,0.185,0.0354491017964072
+2,"Astrocyte","none","edgeR, SoupX counts",12660,27,0,0,0,0.135,0.0371589085072231
+3,"Astrocyte","none","full ambient_de",11867,54,2,2,0.037037037037037,0.26,0.0379703437044656
+3,"Astrocyte","none","ambient_de without outlier weights",11867,50,2,2,0.04,0.24,0.0375417845204423
+3,"Astrocyte","none","its test only, uncorrected counts",12821,18,0,0,0,0.09,0.0411219396244355
+3,"Astrocyte","none","its test only, SoupX counts",12725,26,0,0,0,0.13,0.0384031936127745
+3,"Astrocyte","none","edgeR, SoupX counts",12660,19,0,0,0,0.095,0.0375601926163724
+4,"Astrocyte","none","full ambient_de",11864,52,0,0,0,0.26,0.0336934156378601
+4,"Astrocyte","none","ambient_de without outlier weights",11864,35,0,0,0,0.175,0.0342935528120713
+4,"Astrocyte","none","its test only, uncorrected counts",12821,39,2,2,0.0512820512820513,0.185,0.0399334442595674
+4,"Astrocyte","none","its test only, SoupX counts",12725,34,0,0,0,0.17,0.0368862275449102
+4,"Astrocyte","none","edgeR, SoupX counts",12657,1,0,0,0,0.005,0.0384522758288512
+5,"Astrocyte","none","full ambient_de",11868,36,2,2,0.0555555555555556,0.17,0.0234830305107988
+5,"Astrocyte","none","ambient_de without outlier weights",11868,31,0,0,0,0.155,0.0217689406924923
+5,"Astrocyte","none","its test only, uncorrected counts",12821,8,0,0,0,0.04,0.0265430631487204
+5,"Astrocyte","none","its test only, SoupX counts",12725,9,0,0,0,0.045,0.0292215568862275
+5,"Astrocyte","none","edgeR, SoupX counts",12660,0,0,0,0,0,0.0292134831460674
+6,"Astrocyte","none","full ambient_de",11866,42,0,0,0,0.21,0.0475741470941197
+6,"Astrocyte","none","ambient_de without outlier weights",11866,26,0,0,0,0.13,0.0438882221841248
+6,"Astrocyte","none","its test only, uncorrected counts",12821,31,1,0,0.032258064516129,0.15,0.0477775136676967
+6,"Astrocyte","none","its test only, SoupX counts",12725,27,1,0,0.037037037037037,0.13,0.045748502994012
+6,"Astrocyte","none","edgeR, SoupX counts",12660,21,1,0,0.0476190476190476,0.1,0.0448635634028892
+7,"Astrocyte","none","full ambient_de",11858,35,0,0,0,0.175,0.0315663063990393
+7,"Astrocyte","none","ambient_de without outlier weights",11858,29,0,0,0,0.145,0.030022302281695
+7,"Astrocyte","none","its test only, uncorrected counts",12792,21,0,0,0,0.105,0.0309720457433291
+7,"Astrocyte","none","its test only, SoupX counts",12688,10,0,0,0,0.05,0.0310698270339526
+7,"Astrocyte","none","edgeR, SoupX counts",12653,9,0,0,0,0.045,0.0301935276640167
+8,"Astrocyte","none","full ambient_de",11857,28,0,0,0,0.14,0.0304538045809385
+8,"Astrocyte","none","ambient_de without outlier weights",11857,11,0,0,0,0.055,0.0295959509307712
+8,"Astrocyte","none","its test only, uncorrected counts",12821,7,0,0,0,0.035,0.0318516757784645
+8,"Astrocyte","none","its test only, SoupX counts",12688,2,0,0,0,0.01,0.0289878283151826
+8,"Astrocyte","none","edgeR, SoupX counts",12655,1,0,0,0,0.005,0.0286631874749097
+9,"Astrocyte","none","full ambient_de",11863,50,1,0,0.02,0.245,0.0365257652405042
+9,"Astrocyte","none","ambient_de without outlier weights",11863,32,1,0,0.03125,0.155,0.0338677870187773
+9,"Astrocyte","none","its test only, uncorrected counts",12821,36,1,0,0.0277777777777778,0.175,0.0373979874811822
+9,"Astrocyte","none","its test only, SoupX counts",12725,39,1,0,0.0256410256410256,0.19,0.0382435129740519
+9,"Astrocyte","none","edgeR, SoupX counts",12663,30,1,0,0.0333333333333333,0.145,0.0352242638209099
+10,"Astrocyte","none","full ambient_de",11865,86,7,2,0.0813953488372093,0.395,0.083154736390913
+10,"Astrocyte","none","ambient_de without outlier weights",11865,72,5,2,0.0694444444444444,0.335,0.0785255036433776
+10,"Astrocyte","none","its test only, uncorrected counts",12821,84,7,3,0.0833333333333333,0.385,0.103319863719198
+10,"Astrocyte","none","its test only, SoupX counts",12725,90,9,3,0.1,0.405,0.105229540918164
+10,"Astrocyte","none","edgeR, SoupX counts",12657,74,6,3,0.0810810810810811,0.34,0.100104358994943
+11,"Astrocyte","none","full ambient_de",11864,69,7,6,0.101449275362319,0.31,0.0608710562414266
+11,"Astrocyte","none","ambient_de without outlier weights",11864,52,2,2,0.0384615384615385,0.25,0.0579561042524005
+11,"Astrocyte","none","its test only, uncorrected counts",12821,61,8,6,0.131147540983607,0.265,0.0858093653434752
+11,"Astrocyte","none","its test only, SoupX counts",12725,62,9,7,0.145161290322581,0.265,0.0797604790419162
+11,"Astrocyte","none","edgeR, SoupX counts",12660,50,5,4,0.1,0.225,0.0763242375601926
+12,"Astrocyte","none","full ambient_de",11869,42,0,0,0,0.21,0.0304224869311852
+12,"Astrocyte","none","ambient_de without outlier weights",11869,30,0,0,0,0.15,0.0277658753963493
+12,"Astrocyte","none","its test only, uncorrected counts",12821,32,1,0,0.03125,0.155,0.0287615878298075
+12,"Astrocyte","none","its test only, SoupX counts",12725,33,0,0,0,0.165,0.028502994011976
+12,"Astrocyte","none","edgeR, SoupX counts",12663,26,0,0,0,0.13,0.0287250260771885
+13,"Astrocyte","none","full ambient_de",11867,80,7,3,0.0875,0.365,0.0503985600411417
+13,"Astrocyte","none","ambient_de without outlier weights",11867,59,5,2,0.0847457627118644,0.27,0.0491128824890717
+13,"Astrocyte","none","its test only, uncorrected counts",12792,61,5,0,0.0819672131147541,0.28,0.0522554002541296
+13,"Astrocyte","none","its test only, SoupX counts",12688,62,5,1,0.0806451612903226,0.285,0.0494074311338885
+13,"Astrocyte","none","edgeR, SoupX counts",12653,52,4,0,0.0769230769230769,0.24,0.0505902192242833
+14,"Astrocyte","none","full ambient_de",11869,73,3,0,0.0410958904109589,0.35,0.0587025452052447
+14,"Astrocyte","none","ambient_de without outlier weights",11869,63,3,0,0.0476190476190476,0.3,0.0559602365241237
+14,"Astrocyte","none","its test only, uncorrected counts",12821,44,0,0,0,0.22,0.0617225259488155
+14,"Astrocyte","none","its test only, SoupX counts",12725,45,0,0,0,0.225,0.0601197604790419
+14,"Astrocyte","none","edgeR, SoupX counts",12657,36,0,0,0,0.18,0.0580396564180782
+15,"Astrocyte","none","full ambient_de",11861,63,3,3,0.0476190476190476,0.3,0.053082925992625
+15,"Astrocyte","none","ambient_de without outlier weights",11861,46,1,1,0.0217391304347826,0.225,0.051024783466255
+15,"Astrocyte","none","its test only, uncorrected counts",12821,42,1,1,0.0238095238095238,0.205,0.0434989303541716
+15,"Astrocyte","none","its test only, SoupX counts",12725,48,1,1,0.0208333333333333,0.235,0.0442315369261477
+15,"Astrocyte","none","edgeR, SoupX counts",12660,38,0,0,0,0.19,0.043338683788122
+16,"Astrocyte","none","full ambient_de",11853,60,8,6,0.133333333333333,0.26,0.0727709602677422
+16,"Astrocyte","none","ambient_de without outlier weights",11853,49,4,3,0.0816326530612245,0.225,0.0681369604393718
+16,"Astrocyte","none","its test only, uncorrected counts",12792,92,33,32,0.358695652173913,0.295,0.0899777636594663
+16,"Astrocyte","none","its test only, SoupX counts",12688,87,28,27,0.32183908045977,0.295,0.0822389493914158
+16,"Astrocyte","none","edgeR, SoupX counts",12655,47,5,4,0.106382978723404,0.21,0.0798073063026897
+17,"Astrocyte","none","full ambient_de",11867,38,1,0,0.0263157894736842,0.185,0.0369418016628096
+17,"Astrocyte","none","ambient_de without outlier weights",11867,16,0,0,0,0.08,0.0336847518642324
+17,"Astrocyte","none","its test only, uncorrected counts",12821,21,0,0,0,0.105,0.0399334442595674
+17,"Astrocyte","none","its test only, SoupX counts",12725,22,0,0,0,0.11,0.0422355289421158
+17,"Astrocyte","none","edgeR, SoupX counts",12660,15,0,0,0,0.075,0.0369983948635634
+18,"Astrocyte","none","full ambient_de",11854,80,6,3,0.075,0.37,0.0998798695726789
+18,"Astrocyte","none","ambient_de without outlier weights",11854,73,4,2,0.0547945205479452,0.345,0.0933585035181054
+18,"Astrocyte","none","its test only, uncorrected counts",12821,71,5,2,0.0704225352112676,0.33,0.104983757230013
+18,"Astrocyte","none","its test only, SoupX counts",12688,74,6,2,0.0810810810810811,0.34,0.105221012171685
+18,"Astrocyte","none","edgeR, SoupX counts",12653,67,4,1,0.0597014925373134,0.315,0.1003774190958
+19,"Astrocyte","none","full ambient_de",11862,95,11,9,0.115789473684211,0.42,0.0825758874978563
+19,"Astrocyte","none","ambient_de without outlier weights",11862,88,8,6,0.0909090909090909,0.4,0.0812896587206311
+19,"Astrocyte","none","its test only, uncorrected counts",12821,75,5,4,0.0666666666666667,0.35,0.0656049441407179
+19,"Astrocyte","none","its test only, SoupX counts",12725,84,10,6,0.119047619047619,0.37,0.066187624750499
+19,"Astrocyte","none","edgeR, SoupX counts",12657,70,5,3,0.0714285714285714,0.325,0.0659067191137513
+20,"Astrocyte","none","full ambient_de",11853,95,16,7,0.168421052631579,0.395,0.0842701450270317
+20,"Astrocyte","none","ambient_de without outlier weights",11853,80,11,5,0.1375,0.345,0.0822964043593924
+20,"Astrocyte","none","its test only, uncorrected counts",12792,87,13,4,0.149425287356322,0.37,0.108163913595934
+20,"Astrocyte","none","its test only, SoupX counts",12688,85,12,3,0.141176470588235,0.365,0.106021780909673
+20,"Astrocyte","none","edgeR, SoupX counts",12653,78,11,3,0.141025641025641,0.335,0.103027382959929
+21,"Astrocyte","none","full ambient_de",11862,45,2,0,0.0444444444444444,0.215,0.0292402675355857
+21,"Astrocyte","none","ambient_de without outlier weights",11862,27,2,0,0.0740740740740741,0.125,0.0291545189504373
+21,"Astrocyte","none","its test only, uncorrected counts",12792,37,4,1,0.108108108108108,0.165,0.0428049555273189
+21,"Astrocyte","none","its test only, SoupX counts",12688,32,3,0,0.09375,0.145,0.0391575912876361
+21,"Astrocyte","none","edgeR, SoupX counts",12653,18,2,0,0.111111111111111,0.08,0.0409539869910865
+22,"Astrocyte","none","full ambient_de",11856,67,6,3,0.0895522388059701,0.305,0.0648592999313658
+22,"Astrocyte","none","ambient_de without outlier weights",11856,57,4,2,0.0701754385964912,0.265,0.0604838709677419
+22,"Astrocyte","none","its test only, uncorrected counts",12821,66,7,3,0.106060606060606,0.295,0.0764598684731796
+22,"Astrocyte","none","its test only, SoupX counts",12688,68,7,3,0.102941176470588,0.305,0.0701473414477899
+22,"Astrocyte","none","edgeR, SoupX counts",12653,56,4,1,0.0714285714285714,0.26,0.0688990604673573
+23,"Astrocyte","none","full ambient_de",11854,65,8,8,0.123076923076923,0.285,0.0586064870430753
+23,"Astrocyte","none","ambient_de without outlier weights",11854,25,4,4,0.16,0.105,0.048996052857388
+23,"Astrocyte","none","its test only, uncorrected counts",12821,61,21,20,0.344262295081967,0.2,0.0736867126218208
+23,"Astrocyte","none","its test only, SoupX counts",12688,64,20,19,0.3125,0.22,0.074791800128123
+23,"Astrocyte","none","edgeR, SoupX counts",12655,12,0,0,0,0.06,0.0639100762745885
+24,"Astrocyte","none","full ambient_de",11870,32,1,0,0.03125,0.155,0.0294772922022279
+24,"Astrocyte","none","ambient_de without outlier weights",11870,27,1,0,0.037037037037037,0.13,0.028363324764353
+24,"Astrocyte","none","its test only, uncorrected counts",12821,15,0,0,0,0.075,0.0272561603676412
+24,"Astrocyte","none","its test only, SoupX counts",12725,22,0,0,0,0.11,0.0286626746506986
+24,"Astrocyte","none","edgeR, SoupX counts",12663,12,0,0,0,0.06,0.027441226029046
+1,"Astrocyte","high","full ambient_de",11776,55,0,0,0,0.275,0.0307532826537664
+1,"Astrocyte","high","ambient_de without outlier weights",11776,44,0,0,0,0.22,0.0311852107809261
+1,"Astrocyte","high","its test only, uncorrected counts",12991,28,4,4,0.142857142857143,0.12,0.083261668360566
+1,"Astrocyte","high","its test only, SoupX counts",12754,34,0,0,0,0.17,0.0284371515054963
+1,"Astrocyte","high","edgeR, SoupX counts",12685,26,0,0,0,0.13,0.0297156587905487
+2,"Astrocyte","high","full ambient_de",11793,45,2,1,0.0444444444444444,0.215,0.0371776071767446
+2,"Astrocyte","high","ambient_de without outlier weights",11793,30,0,0,0,0.15,0.0361424997843526
+2,"Astrocyte","high","its test only, uncorrected counts",13021,226,151,144,0.668141592920354,0.375,0.0994462210436003
+2,"Astrocyte","high","its test only, SoupX counts",12737,28,0,0,0,0.14,0.0413176996091569
+2,"Astrocyte","high","edgeR, SoupX counts",12684,15,0,0,0,0.075,0.0414130086510734
+3,"Astrocyte","high","full ambient_de",11721,49,1,1,0.0204081632653061,0.24,0.0366287648641611
+3,"Astrocyte","high","ambient_de without outlier weights",11721,42,1,1,0.0238095238095238,0.205,0.0363683708011457
+3,"Astrocyte","high","its test only, uncorrected counts",13100,26,1,1,0.0384615384615385,0.125,0.0711627906976744
+3,"Astrocyte","high","its test only, SoupX counts",12712,29,0,0,0,0.145,0.0418797953964194
+3,"Astrocyte","high","edgeR, SoupX counts",12651,18,0,0,0,0.09,0.04240623243113
+4,"Astrocyte","high","full ambient_de",11806,50,1,1,0.02,0.245,0.0333448216439773
+4,"Astrocyte","high","ambient_de without outlier weights",11806,33,0,0,0,0.165,0.0342064449422712
+4,"Astrocyte","high","its test only, uncorrected counts",12987,270,183,176,0.677777777777778,0.435,0.098537577226871
+4,"Astrocyte","high","its test only, SoupX counts",12743,3,0,0,0,0.015,0.0361954875229211
+4,"Astrocyte","high","edgeR, SoupX counts",12666,3,0,0,0,0.015,0.0390662602278197
+5,"Astrocyte","high","full ambient_de",11785,35,2,2,0.0571428571428571,0.165,0.0229607250755287
+5,"Astrocyte","high","ambient_de without outlier weights",11785,32,1,1,0.03125,0.155,0.0207164436771688
+5,"Astrocyte","high","its test only, uncorrected counts",12992,170,107,107,0.629411764705882,0.315,0.0878674171357098
+5,"Astrocyte","high","its test only, SoupX counts",12743,6,0,0,0,0.03,0.0285418161524356
+5,"Astrocyte","high","edgeR, SoupX counts",12656,0,0,0,0,0,0.0286608863198459
+6,"Astrocyte","high","full ambient_de",11751,46,1,0,0.0217391304347826,0.225,0.0404294000519436
+6,"Astrocyte","high","ambient_de without outlier weights",11751,24,0,0,0,0.12,0.0390442385940611
+6,"Astrocyte","high","its test only, uncorrected counts",13086,22,1,1,0.0454545454545455,0.105,0.0503647369237933
+6,"Astrocyte","high","its test only, SoupX counts",12718,24,0,0,0,0.12,0.0463332800766896
+6,"Astrocyte","high","edgeR, SoupX counts",12666,20,0,0,0,0.1,0.0467672068025028
+7,"Astrocyte","high","full ambient_de",11766,37,0,0,0,0.185,0.034065363997925
+7,"Astrocyte","high","ambient_de without outlier weights",11766,33,0,0,0,0.165,0.0332007608507695
+7,"Astrocyte","high","its test only, uncorrected counts",13403,236,154,143,0.652542372881356,0.41,0.125426039536469
+7,"Astrocyte","high","its test only, SoupX counts",12580,20,0,0,0,0.1,0.034248788368336
+7,"Astrocyte","high","edgeR, SoupX counts",12560,3,0,0,0,0.015,0.0333333333333333
+8,"Astrocyte","high","full ambient_de",11778,24,0,0,0,0.12,0.0309207116945932
+8,"Astrocyte","high","ambient_de without outlier weights",11778,12,0,0,0,0.06,0.0295387804456728
+8,"Astrocyte","high","its test only, uncorrected counts",13444,22,5,4,0.227272727272727,0.085,0.0904560555723346
+8,"Astrocyte","high","its test only, SoupX counts",12615,1,0,0,0,0.005,0.028111155859847
+8,"Astrocyte","high","edgeR, SoupX counts",12578,1,0,0,0,0.005,0.0280336080142188
+9,"Astrocyte","high","full ambient_de",11800,43,1,0,0.0232558139534884,0.21,0.0372413793103448
+9,"Astrocyte","high","ambient_de without outlier weights",11800,34,1,0,0.0294117647058824,0.165,0.0344827586206897
+9,"Astrocyte","high","its test only, uncorrected counts",13136,42,11,10,0.261904761904762,0.155,0.113095238095238
+9,"Astrocyte","high","its test only, SoupX counts",12714,30,1,0,0.0333333333333333,0.145,0.0368387406105162
+9,"Astrocyte","high","edgeR, SoupX counts",12658,4,0,0,0,0.02,0.0349173222026007
+10,"Astrocyte","high","full ambient_de",11749,85,7,3,0.0823529411764706,0.39,0.0790544635899212
+10,"Astrocyte","high","ambient_de without outlier weights",11749,75,4,2,0.0533333333333333,0.355,0.0752446099229371
+10,"Astrocyte","high","its test only, uncorrected counts",12985,101,21,11,0.207920792079208,0.4,0.112631990614001
+10,"Astrocyte","high","its test only, SoupX counts",12757,80,5,2,0.0625,0.375,0.0959624114039978
+10,"Astrocyte","high","edgeR, SoupX counts",12705,72,4,2,0.0555555555555556,0.34,0.0902838864454218
+11,"Astrocyte","high","full ambient_de",11743,75,9,8,0.12,0.33,0.0597764879147535
+11,"Astrocyte","high","ambient_de without outlier weights",11743,53,2,2,0.0377358490566038,0.255,0.0563978168587022
+11,"Astrocyte","high","its test only, uncorrected counts",12994,64,6,4,0.09375,0.29,0.0926215413475067
+11,"Astrocyte","high","its test only, SoupX counts",12771,60,6,5,0.1,0.27,0.0750139209291226
+11,"Astrocyte","high","edgeR, SoupX counts",12687,36,2,2,0.0555555555555556,0.17,0.0716745415231841
+12,"Astrocyte","high","full ambient_de",11762,40,0,0,0,0.2,0.0302715793115378
+12,"Astrocyte","high","ambient_de without outlier weights",11762,34,0,0,0,0.17,0.028109323646428
+12,"Astrocyte","high","its test only, uncorrected counts",13109,13,0,0,0,0.065,0.064683554109536
+12,"Astrocyte","high","its test only, SoupX counts",12713,35,0,0,0,0.175,0.0289299128905938
+12,"Astrocyte","high","edgeR, SoupX counts",12679,28,0,0,0,0.14,0.0290888693004247
+13,"Astrocyte","high","full ambient_de",11822,75,6,3,0.08,0.345,0.0524866632249183
+13,"Astrocyte","high","ambient_de without outlier weights",11822,64,5,2,0.078125,0.295,0.0514541387024608
+13,"Astrocyte","high","its test only, uncorrected counts",13413,722,601,515,0.832409972299169,0.605,0.166881101945054
+13,"Astrocyte","high","its test only, SoupX counts",12586,42,3,0,0.0714285714285714,0.195,0.0439205554658485
+13,"Astrocyte","high","edgeR, SoupX counts",12570,22,0,0,0,0.11,0.0463217461600647
+14,"Astrocyte","high","full ambient_de",11789,67,1,0,0.0149253731343284,0.33,0.0578134437828976
+14,"Astrocyte","high","ambient_de without outlier weights",11789,60,1,0,0.0166666666666667,0.295,0.0552247821209768
+14,"Astrocyte","high","its test only, uncorrected counts",12975,334,231,206,0.691616766467066,0.515,0.136594911937378
+14,"Astrocyte","high","its test only, SoupX counts",12740,40,0,0,0,0.2,0.0570175438596491
+14,"Astrocyte","high","edgeR, SoupX counts",12662,28,0,0,0,0.14,0.0552880757502809
+15,"Astrocyte","high","full ambient_de",11764,58,3,3,0.0517241379310345,0.275,0.0525769629885853
+15,"Astrocyte","high","ambient_de without outlier weights",11764,44,2,2,0.0454545454545455,0.21,0.050674507090972
+15,"Astrocyte","high","its test only, uncorrected counts",13111,85,21,18,0.247058823529412,0.32,0.152118348694911
+15,"Astrocyte","high","its test only, SoupX counts",12675,46,1,1,0.0217391304347826,0.225,0.0439278557114228
+15,"Astrocyte","high","edgeR, SoupX counts",12646,30,0,0,0,0.15,0.0445122931062189
+16,"Astrocyte","high","full ambient_de",11830,56,8,7,0.142857142857143,0.24,0.0714531384350817
+16,"Astrocyte","high","ambient_de without outlier weights",11830,50,6,5,0.12,0.22,0.0681857265692175
+16,"Astrocyte","high","its test only, uncorrected counts",13440,961,850,769,0.884495317377732,0.555,0.189652567975831
+16,"Astrocyte","high","its test only, SoupX counts",12598,62,14,14,0.225806451612903,0.24,0.0780771092111631
+16,"Astrocyte","high","edgeR, SoupX counts",12577,21,2,2,0.0952380952380952,0.095,0.0751393714147209
+17,"Astrocyte","high","full ambient_de",11761,31,0,0,0,0.155,0.0365885304039443
+17,"Astrocyte","high","ambient_de without outlier weights",11761,17,0,0,0,0.085,0.0337341060461898
+17,"Astrocyte","high","its test only, uncorrected counts",13058,3,0,0,0,0.015,0.0718618758749417
+17,"Astrocyte","high","its test only, SoupX counts",12728,15,0,0,0,0.075,0.0459770114942529
+17,"Astrocyte","high","edgeR, SoupX counts",12669,14,0,0,0,0.07,0.0413826289197209
+18,"Astrocyte","high","full ambient_de",11802,79,9,5,0.113924050632911,0.35,0.099810377521117
+18,"Astrocyte","high","ambient_de without outlier weights",11802,72,6,4,0.0833333333333333,0.33,0.0929150146526461
+18,"Astrocyte","high","its test only, uncorrected counts",13426,226,138,116,0.610619469026549,0.44,0.210343263269318
+18,"Astrocyte","high","its test only, SoupX counts",12581,79,8,3,0.10126582278481,0.355,0.100072692028108
+18,"Astrocyte","high","edgeR, SoupX counts",12559,57,2,0,0.0350877192982456,0.275,0.0987134881462901
+19,"Astrocyte","high","full ambient_de",11760,100,13,10,0.13,0.435,0.0761245674740484
+19,"Astrocyte","high","ambient_de without outlier weights",11760,91,9,8,0.0989010989010989,0.41,0.0749134948096886
+19,"Astrocyte","high","its test only, uncorrected counts",12995,128,46,41,0.359375,0.41,0.115748339194998
+19,"Astrocyte","high","its test only, SoupX counts",12728,76,5,3,0.0657894736842105,0.355,0.0674489144316731
+19,"Astrocyte","high","edgeR, SoupX counts",12685,67,6,4,0.0895522388059701,0.305,0.0673608329995995
+20,"Astrocyte","high","full ambient_de",11821,98,17,8,0.173469387755102,0.405,0.0883744944497031
+20,"Astrocyte","high","ambient_de without outlier weights",11821,79,15,7,0.189873417721519,0.32,0.0862232165906548
+20,"Astrocyte","high","its test only, uncorrected counts",13386,1136,1024,712,0.901408450704225,0.56,0.252616411345366
+20,"Astrocyte","high","its test only, SoupX counts",12536,76,11,3,0.144736842105263,0.325,0.0940337224383917
+20,"Astrocyte","high","edgeR, SoupX counts",12541,62,5,1,0.0806451612903226,0.285,0.0916457337330848
+21,"Astrocyte","high","full ambient_de",11747,39,2,0,0.0512820512820513,0.185,0.0328223781068676
+21,"Astrocyte","high","ambient_de without outlier weights",11747,33,2,0,0.0606060606060606,0.155,0.0325625703645969
+21,"Astrocyte","high","its test only, uncorrected counts",13423,107,50,47,0.467289719626168,0.285,0.109506163502987
+21,"Astrocyte","high","its test only, SoupX counts",12565,37,3,1,0.0810810810810811,0.17,0.0405984634047715
+21,"Astrocyte","high","edgeR, SoupX counts",12564,26,1,0,0.0384615384615385,0.125,0.0413296667745066
+22,"Astrocyte","high","full ambient_de",11838,69,7,3,0.101449275362319,0.31,0.0667640488056367
+22,"Astrocyte","high","ambient_de without outlier weights",11838,61,5,3,0.0819672131147541,0.28,0.0621240763017701
+22,"Astrocyte","high","its test only, uncorrected counts",13415,579,473,394,0.81692573402418,0.53,0.193946273174423
+22,"Astrocyte","high","its test only, SoupX counts",12592,66,9,4,0.136363636363636,0.285,0.0674628792769529
+22,"Astrocyte","high","edgeR, SoupX counts",12561,52,5,2,0.0961538461538462,0.235,0.0677129682064558
+23,"Astrocyte","high","full ambient_de",11825,48,6,6,0.125,0.21,0.0596989247311828
+23,"Astrocyte","high","ambient_de without outlier weights",11825,16,2,2,0.125,0.07,0.0512688172043011
+23,"Astrocyte","high","its test only, uncorrected counts",13412,753,648,586,0.860557768924303,0.525,0.191189827429609
+23,"Astrocyte","high","its test only, SoupX counts",12592,51,15,14,0.294117647058824,0.18,0.072224015493867
+23,"Astrocyte","high","edgeR, SoupX counts",12558,10,0,0,0,0.05,0.0639262016507526
+24,"Astrocyte","high","full ambient_de",11786,26,0,0,0,0.13,0.0291731399965476
+24,"Astrocyte","high","ambient_de without outlier weights",11786,17,0,0,0,0.085,0.0284826514759192
+24,"Astrocyte","high","its test only, uncorrected counts",13089,0,0,0,0,0,0.0835596244859958
+24,"Astrocyte","high","its test only, SoupX counts",12717,20,0,0,0,0.1,0.0301989294559399
+24,"Astrocyte","high","edgeR, SoupX counts",12675,14,0,0,0,0.07,0.0302204408817635

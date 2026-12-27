@@ -26,7 +26,7 @@ nav:
       - 7. Estimation and Correction: guide/07-Estimation-and-Correction.md
       - 8. Multi-Sample Experiments: guide/08-Multi-Sample-Experiments.md
       - 9. Differential Expression: guide/09-Differential-Expression.md
-      - 10. Splice-Aware and Genotype Modules: guide/10-Splice-Aware-and-Genotype-Modules.md
+      - 10. Parked Modules: guide/10-Splice-Aware-and-Genotype-Modules.md
       - 11. Diagnostics and Troubleshooting: guide/11-Diagnostics-and-Troubleshooting.md
       - 12. Validation and Benchmarks: guide/12-Validation-and-Benchmarks.md
       - 13. Function Reference: guide/13-Function-Reference.md

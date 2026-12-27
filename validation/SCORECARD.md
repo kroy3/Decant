@@ -102,6 +102,8 @@ over-correction.
 
 ### Modules
 
+Gaps 1, 3, 4 and 5 were moved to `parked/` in December 2026.
+
 | Gap | Module | Gate result | Default |
 |-----|--------|-------------|---------|
 | 1 | Splice-aware layer decontamination | PASS. Cuts unspliced-layer error by 25% (0.044 vs 0.059) when ambient is splice-distinct. Ties exactly when it is not (negative control holds). Outputs corrected spliced/unspliced layers for RNA velocity. | ON |

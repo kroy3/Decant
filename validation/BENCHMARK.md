@@ -7,10 +7,10 @@ and `Rscript validation/benchmark_differential_expression.R 1 2 3 4`.
 Six tools have been run on one real dataset (section 1a): Decant, SoupX
 1.6.2, DecontX 1.10.0, CellBender 0.4.0, scAR (scvi-tools 1.4.2) and AmbiDose
 0.5.15, all official releases installed from PyPI or from their GitHub
-source. FastCAR and CellClear have not been run. Section 1c scores Decant,
+source. FastCAR is run in sections 3 and 3f only; CellClear has not been run. Section 1c scores Decant,
 SoupX and DecontX on two datasets with experimental ground truth from
-Cargnelli et al. (2026). Sections 2 and 3 compare against SoupX
-only.
+Cargnelli et al. (2026). Section 2 compares against SoupX only;
+sections 3 and 3f add DecontX, FastCAR and the Bioconductor ambient filter.
 
 ## 1a. Six tools on real data: 10x PBMC 4k (no ground truth)
 
@@ -1067,37 +1067,48 @@ See `results/differential_expression.csv`. Six control and six disease samples;
 disease samples carry more ambient RNA; 80 genes that are disease genes only
 in an abundant cell type can leak into the rare type being tested.
 
-Mean of 4 seeds, run before `ambient_de` switched to the trended dispersion
-(section 3b); its gate (`gate_ambient_de`) gives similar numbers after the
-switch. Every corrector gets the true cell-type labels. The Decant
-correction arm uses the `bayes` rule; it has not been rerun with the current
-default, `bayes_cell`.
+Mean of 4 seeds, rerun in December 2026 with the current code (trended
+dispersion, edgeR 4.8.2, decontX 1.8.0, SoupX 1.6.2, FastCAR 0.1.0). Every
+corrector gets the true cell-type labels.
 
 | case | method | leaked genes called | null FP | power | FDP |
 |---|---|---|---|---|---|
-| more soup in disease | naive edgeR | 52.8 / 80 | 0.223 | 0.91 | 0.82 |
-| | `ambient_de` | 0 / 80 | 0.048 | 0.92 | 0.13 |
-| | Decant `bayes` (default) + edgeR | 0 / 80 | 0.045 | 0.89 | 0.11 |
-| | Decant `redistribute` + edgeR | 6.0 / 80 | 0.081 | 0.90 | 0.31 |
-| | SoupX + edgeR | 1.5 / 80 | 0.043 | 0.85 | 0.13 |
-| equal soup, shifted composition | naive edgeR | 12.5 / 80 | 0.060 | 0.92 | 0.35 |
-| | `ambient_de` | 0 / 80 | 0.051 | 0.94 | 0.11 |
-| | Decant `bayes` (default) + edgeR | 0 / 80 | 0.051 | 0.94 | 0.10 |
-| | Decant `redistribute` + edgeR | 0.5 / 80 | 0.060 | 0.94 | 0.12 |
-| | SoupX + edgeR | 0.25 / 80 | 0.042 | 0.89 | 0.09 |
-| genes truly DE in both types | naive edgeR | 30.8 / 60 | 0.227 | 0.92 | 0.71 |
-| | `ambient_de` | 0 / 60 | 0.057 | 0.97 | 0.11 |
-| | Decant `bayes` (default) + edgeR | 0 / 60 | 0.045 | 0.95 | 0.09 |
-| | Decant `redistribute` + edgeR | 9.0 / 60 | 0.114 | 0.94 | 0.43 |
-| | SoupX + edgeR | 2.3 / 60 | 0.051 | 0.90 | 0.14 |
+| more soup in disease | edgeR, uncorrected | 52.8 / 80 | 0.225 | 0.91 | 0.82 |
+|  | `ambient_de` | 0.0 / 80 | 0.050 | 0.91 | 0.12 |
+|  | Decant `bayes_absent` (default) + edgeR | 0.0 / 80 | 0.045 | 0.89 | 0.12 |
+|  | Decant `bayes_cell` + edgeR | 0.0 / 80 | 0.044 | 0.89 | 0.12 |
+|  | Decant `redistribute` + edgeR | 2.5 / 80 | 0.081 | 0.89 | 0.26 |
+|  | SoupX + edgeR | 2.5 / 80 | 0.044 | 0.86 | 0.19 |
+|  | DecontX + edgeR | 1.0 / 80 | 0.053 | 0.89 | 0.18 |
+|  | FastCAR + edgeR | 46.2 / 80 | 0.153 | 0.87 | 0.75 |
+|  | edgeR + ambient filter (OSCA) | 0.0 / 80 | n/a | 0.66 | 0.65 |
+| equal soup, shifted composition | edgeR, uncorrected | 12.5 / 80 | 0.061 | 0.92 | 0.36 |
+|  | `ambient_de` | 0.0 / 80 | 0.053 | 0.94 | 0.10 |
+|  | Decant `bayes_absent` (default) + edgeR | 0.0 / 80 | 0.049 | 0.91 | 0.10 |
+|  | Decant `bayes_cell` + edgeR | 0.0 / 80 | 0.054 | 0.93 | 0.10 |
+|  | Decant `redistribute` + edgeR | 0.2 / 80 | 0.066 | 0.92 | 0.17 |
+|  | SoupX + edgeR | 0.2 / 80 | 0.044 | 0.89 | 0.09 |
+|  | DecontX + edgeR | 0.0 / 80 | 0.055 | 0.94 | 0.13 |
+|  | FastCAR + edgeR | 3.8 / 80 | 0.054 | 0.87 | 0.19 |
+|  | edgeR + ambient filter (OSCA) | 0.0 / 80 | n/a | 0.78 | 0.09 |
+| genes truly DE in both types | edgeR, uncorrected | 30.8 / 60 | 0.231 | 0.92 | 0.71 |
+|  | `ambient_de` | 0.0 / 60 | 0.056 | 0.96 | 0.10 |
+|  | Decant `bayes_absent` (default) + edgeR | 0.0 / 60 | 0.048 | 0.94 | 0.11 |
+|  | Decant `bayes_cell` + edgeR | 0.0 / 60 | 0.048 | 0.94 | 0.11 |
+|  | Decant `redistribute` + edgeR | 4.5 / 60 | 0.103 | 0.93 | 0.32 |
+|  | SoupX + edgeR | 3.0 / 60 | 0.054 | 0.93 | 0.16 |
+|  | DecontX + edgeR | 0.0 / 60 | 0.050 | 0.94 | 0.10 |
+|  | FastCAR + edgeR | 26.8 / 60 | 0.156 | 0.88 | 0.60 |
+|  | edgeR + ambient filter (OSCA) | 0.0 / 60 | n/a | 0.66 | 0.61 |
 
-**Correcting with Decant's default rule and then running edgeR matches
-`ambient_de`**: no leaked gene, calibrated, slightly lower false discovery
-proportion, 0 to 3 points less power. SoupX followed by edgeR is close
-behind, with 4 to 7 points less power and up to 2.3 leaked genes. On this
-simulation the gain from modelling the ambient term inside the test, over a
-good correction, is within noise. SoupX needed its `soupQuantile = 0.5`
-fallback on every sample.
+**In simulation `ambient_de` has no clear advantage.** Correcting with Decant
+(`bayes_absent` or `bayes_cell`) or DecontX and then running edgeR also leaks 0
+to 1 genes, with power within 0.04. SoupX leaks up to 3. FastCAR barely helps:
+it corrects about 130 of 1,000 genes. The ambient filter leaks nothing but
+loses 14 to 27 points of power, and most of its calls are still false when the
+amount of soup differs (FDP 0.61 to 0.65).
+SoupX needed its `soupQuantile = 0.5` fallback on every sample. The tie with
+Decant's own correction does not hold on real nuclei (section 3f).
 
 ## 3b. Calibration of `ambient_de` on real data
 
@@ -1331,6 +1342,84 @@ refine is a known defect, documented here; the `max_rho` cap stays the
 guard. Without a dataset on which a standard test reports ambient-driven
 hits, none of this could have shown that `ambient_de` beats one.
 
+## 3f. A known dose of real ambient RNA in real nuclei (protocol fixed beforehand)
+
+Protocol: `preregistration/planted_ambient.md`, with three amendments.
+Script: `benchmark_planted_ambient.R`; results: `results/planted_ambient_*.csv`.
+
+Nine control donors (GSE190015, brain), capped at 4,000 nuclei each. In 24
+splits (4 donors against 5), every nucleus in one arm gained ambient RNA drawn
+from its own donor's empty droplets. The other half of the empty droplets
+measured the soup for every method. 200 genes per cell type were halved in one
+arm. **Every other call is false.** FDR < 0.05 throughout.
+
+High dose (about 15% of counts), mean of 24 splits:
+
+| method | astrocytes: false calls / FDP / power | oligodendrocytes | microglia |
+|---|---|---|---|
+| edgeR, uncorrected | 146.3 / 0.387 / 0.255 | 65.0 / 0.196 / 0.440 | 51.7 / 0.802 / 0.040 |
+| **`ambient_de`** | 4.0 / 0.057 / 0.257 | 5.0 / 0.038 / 0.572 | 1.6 / 0.074 / 0.010 |
+| SoupX, then edgeR | 1.1 / 0.023 / 0.125 | 4.5 / 0.039 / 0.430 | 0.2 / 0.038 / 0.003 |
+| DecontX, then edgeR | 12.6 / 0.137 / 0.167 | 8.7 / 0.056 / 0.531 | 15.5 / 0.654 / 0.015 |
+| Decant (default), then edgeR | 28.5 / 0.141 / 0.109 | 64.2 / 0.141 / 0.307 | 1.4 / 0.161 / 0.007 |
+| edgeR + ambient filter (OSCA) | 18.9 / 0.207 / 0.083 | 6.4 / 0.077 / 0.135 | 2.3 / 0.154 / 0.024 |
+| FastCAR, then edgeR | 146.2 / 0.389 / 0.257 | 63.5 / 0.194 / 0.430 | 48.3 / 0.810 / 0.038 |
+| reference: edgeR, nothing planted | 2.0 / 0.037 / 0.138 | 6.0 / 0.043 / 0.446 | 0.3 / 0.059 / 0.005 |
+
+FDP: share of a split's calls that are false. Power: share of the 200 changed
+genes called in the right direction.
+
+**Outcome under the stated rule** (usable: mean FDP <= 0.10; advantage: power
+at least 0.05 above every other usable method):
+
+| | none planted | low dose | high dose | mismatched soup |
+|---|---|---|---|---|
+| **microglia (primary)** | level | level | **level** | only usable method |
+| astrocytes | advantage | advantage | advantage | only usable method |
+| oligodendrocytes | level | level | level | advantage |
+
+- **The primary result is level, and says little about power.** Microglia were
+  too few (34 to 121 nuclei per donor; one donor had 5 and was dropped): no
+  method found more than about 4% of the changed genes, and only 0.5% were found
+  with nothing planted. It does show the leak being stopped: 51.7 false calls
+  for uncorrected edgeR, 1.6 for `ambient_de`, 0.2 for SoupX then edgeR.
+- `ambient_de` was the only method usable in all 12 combinations of cell type
+  and condition (SoupX 10, ambient filter 8, DecontX 7, FastCAR and
+  uncorrected edgeR 5, Decant's own correction 3). Its mean FDP was 0.04 to
+  0.09, so in microglia it runs above the nominal 0.05.
+- In astrocytes and oligodendrocytes it found more of the changed genes than
+  SoupX then edgeR in all 24 splits at the high dose (0.257 against 0.125;
+  0.572 against 0.430). Against DecontX in oligodendrocytes the gain is small
+  (0.572 against 0.531).
+- When part of the planted RNA came from whole neurons, which the empty
+  droplets do not describe, `ambient_de` stayed usable (FDP 0.05 to 0.08).
+  SoupX did not in microglia and astrocytes.
+- **Correcting with Decant's default and then testing did badly**: 28.5 and
+  64.2 false calls at the high dose in astrocytes and oligodendrocytes, usable in 3 of 12 combinations. Its
+  contamination estimate is unstable here (median rho 0.43 in donor JC7 before
+  anything was planted, 0.02 to 0.11 in the others). Section 3's simulated tie
+  with `ambient_de` does not hold on real nuclei.
+
+**Which part does the work?** (exploratory, astrocytes,
+`ablate_planted_ambient.R`; designed after the results above were seen)
+
+| | none planted: false calls / power | high dose: false calls / power |
+|---|---|---|
+| full `ambient_de` | 3.8 / 0.271 | 4.0 / 0.257 |
+| same test, ambient term off | 4.8 / 0.201 | **196.9** / 0.318 |
+| same test, ambient term off, SoupX counts | 4.7 / 0.205 | 3.4 / 0.183 |
+| `ambient_de` without outlier weights | 2.4 / 0.206 | 2.6 / 0.206 |
+| edgeR, SoupX counts | 2.0 / 0.153 | 1.1 / 0.125 |
+
+The ambient term stops the false calls. The extra power over SoupX then edgeR
+has two sources of similar size: the test itself (0.125 to 0.183) and
+modelling the ambient RNA instead of subtracting it (0.183 to 0.257).
+
+**What this does not show.** The dose was planted: it is not evidence that real
+case/control studies carry differences this large. One tissue, nine donors,
+and 24 overlapping splits, so no p-value is given for the comparison.
+CellBender was not run. The test was not designed independently of the package.
+
 ## 4. What each tool does
 
 | | Decant | SoupX | DecontX | CellBender | scAR | AmbiDose |
@@ -1391,9 +1480,11 @@ against the papers before being cited.
 | Preserves native signal as well as SoupX | level on 2 of 3 sets, behind on monocytes | sections 1a, 1b |
 | Never adds counts | level with SoupX, DecontX, CellBender, AmbiDose; ahead of scAR (727k UMIs added) | section 1a |
 | Per-cell contamination estimate | ahead of SoupX (one value per channel); level with DecontX, CellBender, AmbiDose by design; accuracy of the per-cell values untested on real data | section 4 |
-| DE without leakage, power kept | level with Decant-correct-then-edgeR; slightly ahead of SoupX-then-edgeR (4 to 7 points of power); simulated only | section 3 |
+| DE without leakage, power kept (simulation) | level with Decant-correct-then-edgeR and DecontX-then-edgeR; slightly ahead of SoupX-then-edgeR | section 3 |
+| Decant's own correction, then edgeR, on real nuclei | behind: 28 and 64 false calls at the high dose in astrocytes and oligodendrocytes, against 1 and 4 for SoupX-then-edgeR | section 3f |
 | DE calibration on real data (shuffled labels) | slightly more liberal than naive edgeR: hits in 20 of 168 shuffles against 8, at most 9 genes (three datasets, one held out). Before the dispersion fix and the ambient-fraction guard, far behind (up to 2,300 genes) | sections 3b, 3c |
-| DE: removes ambient-driven hits on real data | unknown: two pre-registered tests (pancreas, paired brain regions) were null, because the standard test found no ambient-driven hits to remove | sections 3c, 3d |
+| DE: real nuclei with a planted ambient dose | primary test (microglia) level with SoupX-then-edgeR, with almost no power for any method; ahead of it in astrocytes and oligodendrocytes; the only method usable in all 12 settings | section 3f |
+| DE: removes ambient-driven hits that occur naturally in real data | unknown: two pre-registered tests (pancreas, paired brain regions) were null, because the standard test found no ambient-driven hits to remove | sections 3c, 3d |
 | DE with covariates in large cohorts | ahead of subtract-then-rank-test in simulation | `experiments/large_cohort_calibration/` |
 | Removal of ambient-compatible foreign counts, against DecontX | behind by 5 to 9 points on all three sets | section 1a |
 | Leaving counts that cannot be ambient (likely doublets) | ahead of DecontX, AmbiDose, scAR; level with SoupX and CellBender | section 1a |
@@ -1420,9 +1511,10 @@ What appears to be new, as far as the searches above show:
 1. **The ambient term inside the DE model.** `ambient_de()` fits
    `mu = N exp(X beta) + E` with `E` the per-sample ambient expectation and
    its uncertainty in the variance, instead of correcting counts and testing
-   afterwards. No tool found in the searches does this. It is new, but
-   section 3 shows it has not yet been shown to be *better* than correcting
-   well and then testing.
+   afterwards. No tool found in the searches does this. In
+   simulation (section 3) it is no better than correcting well and then
+   testing. On real nuclei with a planted dose (section 3f) it was better in
+   two of three cell types and level in the primary one.
 2. **Falsification gates in CI.** Every default has a gate that can fail the
    build, and results that went against the package are kept in the README.
 

@@ -16,6 +16,8 @@
 ##                       package, see validation/comparators.R), pseudobulked,
 ##                       then edgeR QL. A tool that is not installed is
 ##                       reported as "not installed", never substituted.
+##   ambient filter (OSCA)  naive_edgeR's calls minus genes that ambient RNA
+##                       could account for more than 10% of
 ##
 ## Caveats that favour the comparators, stated so nobody has to find them:
 ##   * every corrector is given the TRUE cell-type labels as clusters;
@@ -40,7 +42,9 @@ ALPHA <- 0.05; FDR <- 0.1
 ## rho of each cell's counts.
 COMPARATORS <- append(COMPARATORS, list(
   `Decant (redistribute)` = function(cells, empties, clusters)
-    run_decant(cells, empties, clusters, correction = "redistribute")), after = 1)
+    run_decant(cells, empties, clusters, correction = "redistribute"),
+  `Decant (bayes_absent, default)` = function(cells, empties, clusters)
+    run_decant(cells, empties, clusters, correction = "bayes_absent")), after = 1)
 norm_lib <- utils::getFromNamespace(".norm_lib_sizes", "Decant")
 
 pseudobulk <- function(X, keep, sample) {
@@ -86,6 +90,20 @@ run_case <- function(st) {
       r <- ambient_de(Y, st$empties, design, naive = FALSE)
       score(stats::setNames(r$PValue, r$gene), st, genes)
     })
+  ## the rule of the Bioconductor OSCA book: test uncorrected counts, then drop
+  ## genes whose largest possible ambient share averages above 10%
+  rows$`ambient filter (OSCA)` <- if (!requireNamespace("DropletUtils", quietly = TRUE)) blank("not installed") else {
+    amb <- vapply(st$empties, function(e) Matrix::rowSums(e), numeric(nrow(Y))); nz <- rowSums(Y) > 0
+    sh <- rowMeans(DropletUtils::ambientContribMaximum(Y[nz, ], amb[nz, ], mode = "proportion"), na.rm = TRUE)
+    pv <- edger_ql(Y, design); r <- score(pv, st, genes)
+    drop <- setdiff(names(pv), names(sh)[which(sh <= 0.1)])
+    q <- stats::p.adjust(pv, "BH"); gi <- match(names(pv), genes); called <- q < FDR & !names(pv) %in% drop
+    r$leak_called <- sum(called & gi %in% st$de_abund)
+    r$power <- sum(called & gi %in% setdiff(st$de_rare, st$shared)) / length(setdiff(st$de_rare, st$shared))
+    if (length(st$shared)) r$power_shared <- sum(called & gi %in% st$shared) / length(st$shared)
+    r$fdp <- if (any(called)) mean(!gi[called] %in% st$de_rare) else 0
+    r$null_fp <- NA_real_; r
+  }
   for (m in names(COMPARATORS)) {
     arm <- paste0(m, " + edgeR")
     S <- sort(unique(st$sample)); corrected <- vector("list", length(S)); status <- "ok"

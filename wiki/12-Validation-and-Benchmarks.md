@@ -34,9 +34,6 @@ g <- gate_rho(rho_grid = c(0, 0.1, 0.2), seeds = 1)
 |---|---|
 | `gate_rho()` | Contamination estimate |
 | `gate_correction()` | The four correction rules |
-| `gate_hier()` | Per-sample soups with partial pooling |
-| `gate_splice()` | Splice-aware correction |
-| `gate_allelic()` | Genotype-based estimate |
 | `gate_ambient_de()`, `gate_ambient_de_cohort()` | Contamination-aware differential expression |
 
 To run all gates, as the continuous integration does:
@@ -174,7 +171,25 @@ express them were used as a proxy for contamination.
 CellBender was run on CPU with a reduced configuration; it is designed for a
 GPU.
 
-## 12.6 Reproducing the benchmarks
+## 12.6 Differential expression: real nuclei, known ambient dose
+
+Nuclei from nine control donors were split into two arms, 24 ways. One arm
+gained about 15% extra RNA from each donor's own empty droplets, and 200 genes
+per cell type were halved in one arm. Every other call is false.
+
+| False calls among all calls / true changes found | astrocytes | oligodendrocytes | microglia |
+|---|---|---|---|
+| **`ambient_de`** | 6% / 26% | 4% / 57% | 7% / 1% |
+| SoupX, then edgeR | 2% / 13% | 4% / 43% | 4% / 0% |
+| DecontX, then edgeR | 14% / 17% | 6% / 53% | 65% / 2% |
+| Decant's own correction, then edgeR | 14% / 11% | 14% / 31% | 16% / 1% |
+| edgeR, uncorrected | 39% / 26% | 20% / 44% | 80% / 4% |
+
+Microglia, the primary cell type, were too few for any method to find the true
+changes, so the primary result is level. All methods, the other conditions and
+the limits are in `validation/BENCHMARK.md`, section 3f.
+
+## 12.7 Reproducing the benchmarks
 
 All scripts are in the `validation/` folder of the repository and are run
 from the repository root.
@@ -186,7 +201,8 @@ from the repository root.
 | `benchmark_negative_control.R` | Smart-seq2 negative control (12.4) |
 | `benchmark_pbmc_six_tools.R` | Six tools on PBMC data (12.5) |
 | `benchmark_soupx.R` | Decant against SoupX on real and simulated data |
-| `benchmark_differential_expression.R` | Correct-then-test against `ambient_de()` |
+| `benchmark_differential_expression.R` | Correct-then-test against `ambient_de()`, simulated studies |
+| `benchmark_planted_ambient.R` | The same on real nuclei with a known ambient dose (12.6) |
 | `validate_pbmc_markers.R` | Contamination on PBMC compared with published estimates |
 | `validate_species_mixture.R` | Contamination against cross-species truth on further mixtures (12.3) |
 | `validate_genotype_mixture.R` | Contamination against genotype truth (kidney mixture) |
