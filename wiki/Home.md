@@ -1,6 +1,7 @@
 # Decant User Guide
 
-**Ambient RNA decontamination for single-cell and single-nucleus RNA-seq**
+**Contamination-aware differential expression for single-cell and
+single-nucleus RNA-seq**
 
 ---
 
@@ -14,8 +15,11 @@ adds the expression of abundant cell types to every other cell. Marker genes
 then appear where they do not belong, rare populations look like mixtures,
 and differential expression can report the soup instead of biology.
 
-Decant estimates how much of each cell's signal is ambient and removes it.
-It is designed around three principles:
+Decant answers one question: which differential expression hits are real, and
+which come from ambient RNA? Its test, `ambient_de()`, models each sample's
+soup instead of removing it first ([Chapter 9](09-Differential-Expression)).
+Decant can also estimate how much of each cell's signal is ambient and remove
+it from the counts. It is designed around three principles:
 
 1. **Measure the soup, do not guess it.** The ambient profile is taken from
    the empty droplets of your own experiment.
@@ -25,9 +29,6 @@ It is designed around three principles:
 3. **Every default is tested.** Each component is enabled only after it
    passes a test against data with a known answer, and the results are
    reported whether they favour Decant or not.
-
-Decant also provides contamination-aware differential expression, which
-models the soup inside the statistical test instead of removing it first.
 
 ### Who this guide is for
 
