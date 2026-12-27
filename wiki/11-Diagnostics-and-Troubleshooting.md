@@ -113,7 +113,7 @@ res <- decant(cells, empties, clusters = clusters, rho = 0.02)
 ```
 
 - Good sources for `rho` are a genotype-based estimate when donors are
-  pooled ([Chapter 10.2](10-Splice-Aware-and-Genotype-Modules)), a
+  pooled, a
   species-mixing control run alongside the experiment, or a value measured
   on comparable data from the same lab and protocol.
 
@@ -156,7 +156,7 @@ corrected counts.
 
 **Can I use Decant with single-nucleus data?**
 Yes. Contamination is usually higher, which makes correction more
-important. For velocity, see [Chapter 10](10-Splice-Aware-and-Genotype-Modules).
+important.
 
 **Why are some counts still present for marker genes in the wrong cell
 type?**
@@ -166,4 +166,4 @@ and should be handled by doublet detection.
 
 ---
 
-**Previous:** [Chapter 10, Splice-Aware and Genotype Modules](10-Splice-Aware-and-Genotype-Modules) | **Next:** [Chapter 12, Validation and Benchmarks](12-Validation-and-Benchmarks)
+**Previous:** [Chapter 10, Parked Modules](10-Splice-Aware-and-Genotype-Modules) | **Next:** [Chapter 12, Validation and Benchmarks](12-Validation-and-Benchmarks)

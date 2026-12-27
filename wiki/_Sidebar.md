@@ -10,7 +10,7 @@
 - [7. Estimation and Correction](07-Estimation-and-Correction)
 - [8. Multi-Sample Experiments](08-Multi-Sample-Experiments)
 - [9. Differential Expression](09-Differential-Expression)
-- [10. Splice-Aware and Genotype Modules](10-Splice-Aware-and-Genotype-Modules)
+- [10. Parked Modules](10-Splice-Aware-and-Genotype-Modules)
 - [11. Diagnostics and Troubleshooting](11-Diagnostics-and-Troubleshooting)
 - [12. Validation and Benchmarks](12-Validation-and-Benchmarks)
 - [13. Function Reference](13-Function-Reference)

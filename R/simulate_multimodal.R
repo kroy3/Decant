@@ -1,7 +1,7 @@
 ## simulate_multimodal.R
 ## Extends the ground-truth simulator to emit the ORTHOGONAL signals the new
 ## modules need: separate spliced/unspliced layers and multi-sample structure.
-## Allelic data has a different shape and gets its own simulator (module_allelic.R).
+## Allelic data has a different shape (its simulator is in parked/R/module_allelic.R).
 ##
 ## Same honesty caveat as before: this is for sufficiency tests and negative
 ## controls only. A module that cannot beat baseline on data DESIGNED to contain

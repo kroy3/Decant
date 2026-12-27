@@ -53,7 +53,6 @@ test_that("decant() gives the same result from a soup summary as from the emptie
   m1 <- decant(as_sparse(sim$observed), e, sample_of = s, clusters = cl)
   m2 <- decant(as_sparse(sim$observed), list(soup_summary(e[[1]]), e[[2]]), sample_of = s, clusters = cl)
   expect_equal(as.matrix(m2$corrected), as.matrix(m1$corrected))
-  expect_error(decant(sim$observed, soup_summary(sim$empty), clusters = cl, basis = diag(3)), "soup summaries")
 })
 
 test_that("soup_dispersion recovers NB dispersion from moments", {

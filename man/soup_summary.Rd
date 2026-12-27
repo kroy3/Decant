@@ -15,7 +15,7 @@ an object of class \code{decant_soup}: a list with \code{gene_sums},
 count), \code{total_umis}, \code{n_droplets} and \code{genes} (row names).
 }
 \description{
-An O(genes) summary that \code{\link[=decant]{decant()}}, \code{\link[=ambient_global]{ambient_global()}} and \code{\link[=pool_soup]{pool_soup()}}
+An O(genes) summary that \code{\link[=decant]{decant()}} and \code{\link[=ambient_global]{ambient_global()}}
 accept in place of an empty-droplet matrix. Build it from a matrix with
 \code{\link[=soup_summary]{soup_summary()}} or, without ever loading the empties, with
 \code{\link[=read_10x_streaming]{read_10x_streaming()}}.

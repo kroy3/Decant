@@ -31,8 +31,6 @@ res
 | `rho` | `NULL` | Your own contamination fraction, one value or one per cell; skips estimation |
 | `correction` | `"bayes_absent"` | Correction rule ([Chapter 7](07-Estimation-and-Correction)) |
 | `sample_of` | `NULL` | Sample of each cell, when `empties` is a list |
-| `obs_unspliced`, `obs_spliced`, `empties_unspliced`, `empties_spliced` | `NULL` | Velocity layers ([Chapter 10](10-Splice-Aware-and-Genotype-Modules)) |
-| `allelic` | `NULL` | Genotype data for contamination estimation ([Chapter 10](10-Splice-Aware-and-Genotype-Modules)) |
 | `verbose` | `FALSE` | Print a short summary while running |
 
 ## 5.3 The result object

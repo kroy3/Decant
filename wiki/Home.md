@@ -50,9 +50,9 @@ first; the remaining chapters can be read as needed.
 | 5 | [Running Decant](05-Running-Decant) | The `decant()` function, its arguments and its output |
 | 6 | [Seurat Integration](06-Seurat-Integration) | Correcting a Seurat object with `RunDecant()` |
 | 7 | [Estimation and Correction](07-Estimation-and-Correction) | How contamination is estimated and removed, and how to choose a rule |
-| 8 | [Multi-Sample Experiments](08-Multi-Sample-Experiments) | One soup per sample, with information shared across samples |
+| 8 | [Multi-Sample Experiments](08-Multi-Sample-Experiments) | One soup per sample |
 | 9 | [Differential Expression](09-Differential-Expression) | Contamination-aware testing with `ambient_de()` and `DecantDE()` |
-| 10 | [Splice-Aware and Genotype Modules](10-Splice-Aware-and-Genotype-Modules) | RNA velocity layers and genotype-based contamination estimates |
+| 10 | [Parked Modules](10-Splice-Aware-and-Genotype-Modules) | Four modules moved out of the package, and what to use instead |
 | 11 | [Diagnostics and Troubleshooting](11-Diagnostics-and-Troubleshooting) | Reading warnings, checking results, and fixing common problems |
 | 12 | [Validation and Benchmarks](12-Validation-and-Benchmarks) | How Decant performs against other tools and against ground truth |
 | 13 | [Function Reference](13-Function-Reference) | Every exported function, grouped by task |

@@ -1,5 +1,5 @@
 Package: Decant
-Title: Benchmark-First Toolkit for Ambient RNA Decontamination Research
+Title: Contamination-Aware Differential Expression for Single-Cell RNA-Seq
 Version: 0.4.0
 Authors@R:
     person("Kushal Raj", "Roy", email = "kushalrajroy1@gmail.com",
@@ -8,10 +8,8 @@ Description: A research toolkit for developing and honestly evaluating ambient
     RNA decontamination methods for single-cell and single-nucleus RNA-seq.
     Ships a ground-truth simulator with stress settings, a calibrated
     cluster-pooled contamination-fraction estimator, sparse-matrix-safe
-    mass-conserving correction that cannot fabricate counts, splice-aware
-    layer correction for RNA velocity, hierarchical multi-sample soup pooling,
-    genotype-aware contamination estimation, and a metric suite mirroring the
-    published benchmarks. Every component is enabled by default only after it
+    mass-conserving correction that cannot fabricate counts, and a metric suite
+    mirroring the published benchmarks. Every component is enabled by default only after it
     passes a falsification gate against ground truth.
 License: MIT + file LICENSE
 URL: https://github.com/kroy3/Decant, https://decant.readthedocs.io/en/latest/
