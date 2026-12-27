@@ -1,16 +1,15 @@
 # Decant
 
-**Ambient RNA decontamination for single-cell and single-nucleus RNA-seq,
-with a differential expression test that models ambient RNA instead of
-subtracting it.**
+**Which differentially expressed genes are real, and which are ambient RNA?**
 
 Every droplet experiment captures RNA that did not come from the cell in the
 droplet: transcripts released by lysed cells float in the suspension and end
-up in every droplet. This *ambient RNA*, or *soup*, puts the markers of
-abundant cell types into every other cell. It blurs rare populations, and it
-can make differential expression report the soup instead of biology. Decant
-measures the soup from your own empty droplets, estimates how much of each
-cell is ambient, and removes it.
+up in every droplet. When one group of samples carries more of this *ambient
+RNA*, or *soup*, the genes of abundant cell types look differentially
+expressed in every other cell type. Decant measures the soup from your own
+empty droplets and puts it inside the differential expression test, instead of
+subtracting it first. It can also remove the soup from the count matrix, for
+plots and clustering.
 
 [![Documentation Status](https://readthedocs.org/projects/decant/badge/?version=latest)](https://decant.readthedocs.io/en/latest/)
 
@@ -37,16 +36,18 @@ ambient RNA.
 
 ```r
 library(Decant)
-raw   <- read_10x_counts("sample/outs/raw_feature_bc_matrix")
-cells <- colnames(read_10x_counts("sample/outs/filtered_feature_bc_matrix"))
-d     <- split_droplets(raw, cells = cells)
+res <- DecantDE(obj, cell_type = "Microglia", sample_col = "donor",
+                formula = ~ diagnosis, raw = raw_paths_by_donor)
 
-res <- decant(d$cells, d$empties, clusters = my_clusters)
-res$corrected   # corrected counts (sparse), never above the observed counts
-res$rho         # contamination fraction per cell
+subset(res, FDR < 0.05)       # hits after accounting for ambient RNA
+subset(res, ambient_driven)   # standard edgeR hits that ambient RNA explains
 ```
 
-From Seurat:
+`obj` is a Seurat object with raw counts, and `raw_paths_by_donor` a named list
+with one raw matrix path per donor. Without Seurat, use `ambient_de()` on
+pseudobulk counts ([Differential Expression](guide/09-Differential-Expression.md)).
+
+To correct a count matrix for plots and clustering:
 
 ```r
 obj <- RunDecant(obj, raw = "sample/outs/raw_feature_bc_matrix")   # adds a "Decant" assay
@@ -58,10 +59,10 @@ The full walk-through is in [Quick Start](guide/03-Quick-Start.md).
 
 | Function | Purpose | Status |
 |---|---|---|
+| `ambient_de()`, `DecantDE()` | Differential expression with each sample's ambient RNA inside the negative binomial model: `mu = native + ambient` | experimental |
 | `decant()`, `RunDecant()` | Estimate contamination per cell and correct counts | stable |
 | `correct_counts(method = "bayes_absent")` | Default correction: decides per gene and cluster whether a gene is expressed at all, and removes all counts of genes that are not; keeps counts too high to be ambient (doublets, rare expressers). Removes the most ambient RNA on species mixtures, at a small cost in retained native signal; no gain shown yet in real tissue | default |
 | `correct_counts(method = "bayes_cell")` | Removes each count's expected ambient share only; keeps the most native signal | stable, previous default |
-| `ambient_de()`, `DecantDE()` | Differential expression with each sample's ambient RNA inside the negative binomial model: `mu = native + ambient` | experimental |
 | `chirp()` | Ligand-receptor calls that do not mistake soup for signalling | experimental, simulation only |
 
 Three rules hold throughout:
@@ -74,6 +75,27 @@ Three rules hold throughout:
    are published with the rest.
 
 ## How it compares
+
+### Differential expression
+
+Real nuclei from nine control donors, with about 15% extra ambient RNA added to
+one arm and 200 genes per cell type changed. Every other call is false. Each
+cell shows false calls among all calls / true changes found.
+
+| | astrocytes | oligodendrocytes | microglia (primary) |
+|---|---|---|---|
+| **`ambient_de`** | 6% / **26%** | 4% / **57%** | 7% / 1% |
+| SoupX, then edgeR | 2% / 13% | 4% / 43% | 4% / 0% |
+| DecontX, then edgeR | 14% / 17% | 6% / 53% | 65% / 2% |
+| Decant's own correction, then edgeR | 14% / 11% | 14% / 31% | 16% / 1% |
+| edgeR, uncorrected | 39% / 26% | 20% / 44% | 80% / 4% |
+
+Microglia, the primary test, came out level with SoupX then edgeR: there were
+too few for any method to find the true changes. **Test raw counts with
+`ambient_de()`, not counts corrected by `decant()`.** More methods and
+conditions are in [Validation and Benchmarks](guide/12-Validation-and-Benchmarks.md).
+
+### Corrected counts
 
 All numbers are per-gene scores from the benchmark of Cargnelli et al.
 (2026): **retain** is the share of a cell's own signal kept and **removal**
@@ -138,12 +160,12 @@ Read these before relying on the output.
   and asks for `rho`; the number it reports then is not reliable.
 - **Skewed empty droplets are not detected.** Empty droplets that
   over-represent genes the cells also express make the estimate too low.
-- **`ambient_de()` is experimental.** On real data it is checked for
-  calibration only: with shuffled labels it reports hits a little more often
-  than standard edgeR. That it removes ambient-driven false hits is shown
-  only in simulation. Two pre-registered real-data tests were null, because
-  the standard test found no such hits to remove. Report its hits together
-  with a standard pseudobulk test.
+- **`ambient_de()` is experimental.** It removed ambient-driven false hits in
+  simulation and on real nuclei with an added dose of ambient RNA. It has not
+  yet been shown on differences that arise naturally: two such tests were
+  null, because standard edgeR found no hits to remove. With shuffled labels
+  it reports hits a little more often than standard edgeR. Report its hits
+  together with a standard pseudobulk test.
 - **`chirp()` is untested on real data.**
 - **Ground truth comes from cell lines.** It is human/mouse mixtures and one
   negative control. The paper's genotype mixture and medium- and
