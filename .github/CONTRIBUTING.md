@@ -23,7 +23,7 @@ Include the code you ran, the full error or warning, and `sessionInfo()`. A smal
 - Keep each one to a single change, and say why it's needed.
 - Add tests in `tests/testthat/` for new behavior.
 - Function documentation is written as roxygen comments in `R/`. Run `devtools::document()` rather than editing `man/`.
-- Edit the user guide in `wiki/`, then run `Rscript scripts/build_user_guide.R`.
+- Edit the user guide in `wiki/`, then run `Rscript scripts/build_user_guide.R`. `Rscript scripts/check_user_guide.R` runs every example in it.
 - Note changes users will see in `NEWS.md`.
 - Run `devtools::check()` and `Rscript scripts/run_falsification_gates.R`. Both kinds of check run on the pull request.
 

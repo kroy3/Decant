@@ -173,21 +173,47 @@ GPU.
 
 ## 12.6 Differential expression: real nuclei, known ambient dose
 
-Nuclei from nine control donors were split into two arms, 24 ways. One arm
-gained about 15% extra RNA from each donor's own empty droplets, and 200 genes
-per cell type were halved in one arm. Every other call is false.
+In real data nobody knows which hits are true, so this test builds a case where
+the answer is known:
 
-| False calls among all calls / true changes found | astrocytes | oligodendrocytes | microglia |
+1. **No difference to start with.** Brain nuclei from nine control donors are
+   split into two groups of donors.
+2. **Real changes are added.** For each cell type, the counts of 200 genes are
+   halved, each in one of the two groups.
+3. **Contamination is added.** Every nucleus in one group gains about 15% extra
+   RNA, drawn from its own donor's empty droplets.
+4. **Every method is run** at a 5% false discovery rate on 24 different splits,
+   and the results are averaged.
+
+A perfect method would report the 200 changed genes and nothing else.
+
+| Genes reported: real / false | astrocytes | oligodendrocytes | microglia |
 |---|---|---|---|
-| **`ambient_de`** | 6% / 26% | 4% / 57% | 7% / 1% |
-| SoupX, then edgeR | 2% / 13% | 4% / 43% | 4% / 0% |
-| DecontX, then edgeR | 14% / 17% | 6% / 53% | 65% / 2% |
-| Decant's own correction, then edgeR | 14% / 11% | 14% / 31% | 16% / 1% |
-| edgeR, uncorrected | 39% / 26% | 20% / 44% | 80% / 4% |
+| **`ambient_de`** | **51 / 4** | **114 / 5** | 2 / 2 |
+| SoupX, then edgeR | 25 / 1 | 86 / 4 | &lt;1 / &lt;1 |
+| DecontX, then edgeR | 33 / 13 | 106 / 9 | 3 / 16 |
+| `decant()`, then edgeR | 22 / 29 | 62 / 64 | 1 / 1 |
+| edgeR, ambient RNA ignored | 51 / 146 | 88 / 65 | 8 / 52 |
+| reference: edgeR, no RNA added | 28 / 2 | 89 / 6 | &lt;1 / &lt;1 |
 
-Microglia, the primary cell type, were too few for any method to find the true
-changes, so the primary result is level. All methods, the other conditions and
-the limits are in `validation/BENCHMARK.md`, section 3f.
+- **Read each cell as real / false.** In astrocytes, ignoring ambient RNA gives
+  51 real genes among 146 false ones. SoupX removes the false genes but loses
+  half of the real ones. `ambient_de()` keeps the 51 and reports 4 false.
+- **No method finds all 200**, because a two-fold change is hard to detect with
+  four or five donors per group. The reference row shows what edgeR finds when
+  no RNA is added.
+- `ambient_de()` can exceed the reference for two reasons: the nuclei already
+  carry some ambient RNA of their own, which it also models, and its test gives
+  less weight to outlying samples.
+- **Microglia, the main test, is a tie** with SoupX then edgeR. There were too
+  few microglia for any method to find the real changes.
+- Counts corrected by `decant()` gave many false genes. Give `ambient_de()` the
+  raw counts.
+
+BENCHMARK.md reports the same results as rates: the *false discovery proportion*
+(false genes among all genes reported, averaged over splits) and *power* (real
+genes found, out of 200). All methods, the other conditions and the limits are in
+`validation/BENCHMARK.md`, section 3f.
 
 ## 12.7 Reproducing the benchmarks
 
