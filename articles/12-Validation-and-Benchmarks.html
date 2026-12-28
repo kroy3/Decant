@@ -442,10 +442,25 @@ designed for a GPU.</p>
 <div class="section level2">
 <h2 id="differential-expression-real-nuclei-known-ambient-dose">12.6 Differential expression: real nuclei, known ambient dose<a class="anchor" aria-label="anchor" href="#differential-expression-real-nuclei-known-ambient-dose"></a>
 </h2>
-<p>Nuclei from nine control donors were split into two arms, 24 ways.
-One arm gained about 15% extra RNA from each donor’s own empty droplets,
-and 200 genes per cell type were halved in one arm. Every other call is
-false.</p>
+<p>In real data nobody knows which hits are true, so this test builds a
+case where the answer is known:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>No difference to start with.</strong> Brain nuclei from nine
+control donors are split into two groups of donors.</li>
+<li>
+<strong>Real changes are added.</strong> For each cell type, the
+counts of 200 genes are halved, each in one of the two groups.</li>
+<li>
+<strong>Contamination is added.</strong> Every nucleus in one group
+gains about 15% extra RNA, drawn from its own donor’s empty
+droplets.</li>
+<li>
+<strong>Every method is run</strong> at a 5% false discovery rate on
+24 different splits, and the results are averaged.</li>
+</ol>
+<p>A perfect method would report the 200 changed genes and nothing
+else.</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -454,7 +469,7 @@ false.</p>
 <col width="25%">
 </colgroup>
 <thead><tr class="header">
-<th>False calls among all calls / true changes found</th>
+<th>Genes reported: real / false</th>
 <th>astrocytes</th>
 <th>oligodendrocytes</th>
 <th>microglia</th>
@@ -462,40 +477,69 @@ false.</p>
 <tbody>
 <tr class="odd">
 <td><strong><code>ambient_de</code></strong></td>
-<td>6% / 26%</td>
-<td>4% / 57%</td>
-<td>7% / 1%</td>
+<td><strong>51 / 4</strong></td>
+<td><strong>114 / 5</strong></td>
+<td>2 / 2</td>
 </tr>
 <tr class="even">
 <td>SoupX, then edgeR</td>
-<td>2% / 13%</td>
-<td>4% / 43%</td>
-<td>4% / 0%</td>
+<td>25 / 1</td>
+<td>86 / 4</td>
+<td>&lt;1 / &lt;1</td>
 </tr>
 <tr class="odd">
 <td>DecontX, then edgeR</td>
-<td>14% / 17%</td>
-<td>6% / 53%</td>
-<td>65% / 2%</td>
+<td>33 / 13</td>
+<td>106 / 9</td>
+<td>3 / 16</td>
 </tr>
 <tr class="even">
-<td>Decant’s own correction, then edgeR</td>
-<td>14% / 11%</td>
-<td>14% / 31%</td>
-<td>16% / 1%</td>
+<td>
+<code><a href="../reference/decant.html">decant()</a></code>, then edgeR</td>
+<td>22 / 29</td>
+<td>62 / 64</td>
+<td>1 / 1</td>
 </tr>
 <tr class="odd">
-<td>edgeR, uncorrected</td>
-<td>39% / 26%</td>
-<td>20% / 44%</td>
-<td>80% / 4%</td>
+<td>edgeR, ambient RNA ignored</td>
+<td>51 / 146</td>
+<td>88 / 65</td>
+<td>8 / 52</td>
+</tr>
+<tr class="even">
+<td>reference: edgeR, no RNA added</td>
+<td>28 / 2</td>
+<td>89 / 6</td>
+<td>&lt;1 / &lt;1</td>
 </tr>
 </tbody>
 </table>
-<p>Microglia, the primary cell type, were too few for any method to find
-the true changes, so the primary result is level. All methods, the other
-conditions and the limits are in <code>validation/BENCHMARK.md</code>,
-section 3f.</p>
+<ul>
+<li>
+<strong>Read each cell as real / false.</strong> In astrocytes,
+ignoring ambient RNA gives 51 real genes among 146 false ones. SoupX
+removes the false genes but loses half of the real ones.
+<code><a href="../reference/ambient_de.html">ambient_de()</a></code> keeps the 51 and reports 4 false.</li>
+<li>
+<strong>No method finds all 200</strong>, because a two-fold change
+is hard to detect with four or five donors per group. The reference row
+shows what edgeR finds when no RNA is added.</li>
+<li>
+<code><a href="../reference/ambient_de.html">ambient_de()</a></code> can exceed the reference for two reasons:
+the nuclei already carry some ambient RNA of their own, which it also
+models, and its test gives less weight to outlying samples.</li>
+<li>
+<strong>Microglia, the main test, is a tie</strong> with SoupX then
+edgeR. There were too few microglia for any method to find the real
+changes.</li>
+<li>Counts corrected by <code><a href="../reference/decant.html">decant()</a></code> gave many false genes.
+Give <code><a href="../reference/ambient_de.html">ambient_de()</a></code> the raw counts.</li>
+</ul>
+<p>BENCHMARK.md reports the same results as rates: the <em>false
+discovery proportion</em> (false genes among all genes reported,
+averaged over splits) and <em>power</em> (real genes found, out of 200).
+All methods, the other conditions and the limits are in
+<code>validation/BENCHMARK.md</code>, section 3f.</p>
 </div>
 <div class="section level2">
 <h2 id="reproducing-the-benchmarks">12.7 Reproducing the benchmarks<a class="anchor" aria-label="anchor" href="#reproducing-the-benchmarks"></a>

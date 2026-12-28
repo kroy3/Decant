@@ -75,301 +75,90 @@
 </h1></div>
 <p><a href="https://github.com/kroy3/Decant/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/kroy3/Decant/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://decant.readthedocs.io/en/latest/" class="external-link"><img src="https://readthedocs.org/projects/decant/badge/?version=latest" alt="Documentation Status"></a></p>
 <p><strong>Which differentially expressed genes are real, and which are ambient RNA?</strong></p>
-<p>Lysed cells release RNA that ends up in every droplet. When one group of samples carries more of it, the genes of abundant cell types look differentially expressed in every other cell type. Most pipelines subtract the ambient RNA and then test. Decant keeps the raw counts and puts each sample’s measured ambient RNA inside the test:</p>
-<pre><code>counts ~ negative binomial( native expression + ambient RNA )</code></pre>
-<p><code><a href="reference/ambient_de.html">ambient_de()</a></code> tests the native part. <code><a href="reference/DecantDE.html">DecantDE()</a></code> does the same from a Seurat object. Both are <strong>experimental</strong>; see <a href="#limits">Limits</a>.</p>
-<div class="section level2">
-<h2 id="what-changed-december-2026">What changed (December 2026)<a class="anchor" aria-label="anchor" href="#what-changed-december-2026"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Change</th>
-<th>What it means for you</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><strong>Decant now focuses on differential expression</strong></td>
-<td>
-<code><a href="reference/ambient_de.html">ambient_de()</a></code> and <code><a href="reference/DecantDE.html">DecantDE()</a></code> are the main functions</td>
-</tr>
-<tr>
-<td>
-<strong>First test on real nuclei</strong> with a known ambient dose</td>
-<td>Results <a href="#does-it-work">below</a>, including where it only ties</td>
-</tr>
-<tr>
-<td><strong>Do not run DE on <code><a href="reference/decant.html">decant()</a></code>’s corrected counts</strong></td>
-<td>They gave many false calls in that test; use <code><a href="reference/ambient_de.html">ambient_de()</a></code> on raw counts</td>
-</tr>
-<tr>
-<td><strong>Four modules parked</strong></td>
-<td>Moved to <a href="parked"><code>parked/</code></a>, no longer exported</td>
-</tr>
-<tr>
-<td><strong><code><a href="reference/decant.html">decant()</a></code> lost six arguments (breaking)</strong></td>
-<td>See the next table</td>
-</tr>
-<tr>
-<td><strong>Several samples in <code><a href="reference/decant.html">decant()</a></code></strong></td>
-<td>Each sample now uses its own soup, not one shrunk towards the average</td>
-</tr>
-</tbody>
-</table>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr>
-<th>Removed from <code><a href="reference/decant.html">decant()</a></code>
-</th>
-<th>Module</th>
-<th>Instead</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>
-<code>obs_unspliced</code>, <code>obs_spliced</code>, <code>empties_unspliced</code>, <code>empties_spliced</code>
-</td>
-<td>splice-aware correction</td>
-<td>no replacement in the package</td>
-</tr>
-<tr>
-<td><code>allelic</code></td>
-<td>genotype-based contamination</td>
-<td>estimate it elsewhere and pass it as <code>rho</code>
-</td>
-</tr>
-<tr>
-<td><code>basis</code></td>
-<td>lysis diagnostic</td>
-<td>no replacement in the package</td>
-</tr>
-</tbody>
-</table>
-<p>The fourth parked module is hierarchical soup pooling (<code>pool_soup()</code>). All changes are in <a href="NEWS.html"><code>NEWS.md</code></a>.</p>
-</div>
-<div class="section level2">
-<h2 id="does-it-work">Does it work?<a class="anchor" aria-label="anchor" href="#does-it-work"></a>
-</h2>
-<p>Nuclei from nine control donors (GSE190015, human brain) were split into two arms, 24 ways. One arm gained about 15% extra RNA from each donor’s own empty droplets, and 200 genes per cell type were halved in one arm. Every other call is false. The protocol was fixed before the test was run.</p>
-<div class="float">
-<img src="reference/figures/planted_ambient.png" alt="False calls and true changes found by eight methods in three cell types"><div class="figcaption">False calls and true changes found by eight methods in three cell types</div>
-</div>
-<table class="table">
-<colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
-</colgroup>
-<thead><tr>
-<th>False calls among all calls / true changes found</th>
-<th>astrocytes</th>
-<th>oligodendrocytes</th>
-<th>microglia (primary)</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><strong><code>ambient_de</code></strong></td>
-<td>6% / <strong>26%</strong>
-</td>
-<td>4% / <strong>57%</strong>
-</td>
-<td>7% / 1%</td>
-</tr>
-<tr>
-<td>SoupX, then edgeR</td>
-<td>2% / 13%</td>
-<td>4% / 43%</td>
-<td>4% / 0%</td>
-</tr>
-<tr>
-<td>DecontX, then edgeR</td>
-<td>14% / 17%</td>
-<td>6% / 53%</td>
-<td>65% / 2%</td>
-</tr>
-<tr>
-<td>Decant’s own correction, then edgeR</td>
-<td>14% / 11%</td>
-<td>14% / 31%</td>
-<td>16% / 1%</td>
-</tr>
-<tr>
-<td>edgeR + Bioconductor’s ambient filter</td>
-<td>21% / 8%</td>
-<td>8% / 14%</td>
-<td>15% / 2%</td>
-</tr>
-<tr>
-<td>FastCAR, then edgeR</td>
-<td>39% / 26%</td>
-<td>19% / 43%</td>
-<td>81% / 4%</td>
-</tr>
-<tr>
-<td>edgeR, uncorrected</td>
-<td>39% / 26%</td>
-<td>20% / 44%</td>
-<td>80% / 4%</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>
-<strong>Microglia, the primary test, came out level</strong> with SoupX then edgeR. There were too few microglia for any method to find the true changes.</li>
-<li>In astrocytes and oligodendrocytes <code>ambient_de</code> found more true changes than SoupX then edgeR in all 24 splits. Its lead over DecontX in oligodendrocytes is small.</li>
-<li>Over four ambient conditions and three cell types it stayed under 10% false calls in 12 of 12 settings. SoupX did in 10 and DecontX in 7.</li>
-<li>
-<strong>The dose was added by us, in one tissue.</strong> No real case/control study has yet shown the same gain. CellBender was not run.</li>
-</ul>
-<p>In simulated studies <code>ambient_de</code> leaks no genes, but correcting with DecontX or Decant and then running edgeR does about as well. All results: <a href="validation/BENCHMARK.html"><code>validation/BENCHMARK.md</code></a>, sections 3 to 3f.</p>
-</div>
+<p>Broken cells release RNA that ends up in every droplet. If one group of samples has more of this <em>ambient RNA</em>, genes from the most common cell types look differentially expressed (DE) in every other cell type. Most pipelines subtract the ambient RNA and then test. Decant measures it in each sample’s empty droplets and includes it in the test itself.</p>
+<p>Decant is an R package and works with Seurat. The DE test is <strong>experimental</strong>.</p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"kroy3/Decant"</span><span class="op">)</span></span>
-<span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"edgeR"</span>, <span class="st">"limma"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># needed for ambient_de()</span></span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"kroy3/Decant"</span><span class="op">)</span></span>
+<span><span class="fu">BiocManager</span><span class="fu">::</span><span class="fu"><a href="https://bioconductor.github.io/BiocManager/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"edgeR"</span>, <span class="st">"limma"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
+<h2 id="use">Use<a class="anchor" aria-label="anchor" href="#use"></a>
 </h2>
-<p>You need the <strong>raw (unfiltered)</strong> matrix of every sample: its empty droplets measure the ambient RNA.</p>
-<p>From a Seurat object with several donors:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p>You need the raw (unfiltered) matrix of every sample, because the empty droplets are in it.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/kroy3/Decant" class="external-link">Decant</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/DecantDE.html">DecantDE</a></span><span class="op">(</span><span class="va">obj</span>, cell_type <span class="op">=</span> <span class="st">"Microglia"</span>, sample_col <span class="op">=</span> <span class="st">"donor"</span>,</span>
-<span>                formula <span class="op">=</span> <span class="op">~</span> <span class="va">diagnosis</span>,</span>
-<span>                raw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>donor1 <span class="op">=</span> <span class="st">"donor1/outs/raw_feature_bc_matrix"</span>,</span>
-<span>                           donor2 <span class="op">=</span> <span class="st">"donor2/outs/raw_feature_bc_matrix"</span><span class="op">)</span><span class="op">)</span>  <span class="co"># one per donor</span></span>
+<span>                formula <span class="op">=</span> <span class="op">~</span> <span class="va">diagnosis</span>, raw <span class="op">=</span> <span class="va">raw_paths_by_donor</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">FDR</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span>       <span class="co"># hits after accounting for ambient RNA</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">ambient_driven</span><span class="op">)</span>   <span class="co"># standard edgeR hits that ambient RNA explains</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">"samples"</span><span class="op">)</span>          <span class="co"># estimated ambient fraction per donor</span></span></code></pre></div>
-<p>From pseudobulk counts of one cell type (genes x samples):</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ambient_de.html">ambient_de</a></span><span class="op">(</span><span class="va">Y</span>, <span class="va">empties</span>, design <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="op">~</span> <span class="va">condition</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># empties: one matrix of empty droplets per sample, in the order of Y's columns</span></span></code></pre></div>
-<p>Use raw counts, not corrected ones. <code>naive_FDR</code> in the result is standard edgeR on the same data, so you can always compare the two.</p>
-<p>A worked example with a known answer is in the <a href="https://decant.readthedocs.io/en/latest/guide/09-Differential-Expression/" class="external-link">Differential Expression chapter</a>.</p>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">FDR</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span>       <span class="co"># DE genes after accounting for ambient RNA</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">ambient_driven</span><span class="op">)</span>   <span class="co"># genes standard edgeR reports that ambient RNA explains</span></span></code></pre></div>
+<p><code>raw_paths_by_donor</code> is a named list with one raw matrix path per donor. Without Seurat, use <code><a href="reference/ambient_de.html">ambient_de()</a></code> on pseudobulk counts (<a href="https://decant.readthedocs.io/en/latest/guide/09-Differential-Expression/" class="external-link">guide</a>).</p>
 </div>
 <div class="section level2">
-<h2 id="corrected-counts">Corrected counts<a class="anchor" aria-label="anchor" href="#corrected-counts"></a>
+<h2 id="how-well-does-it-work">How well does it work?<a class="anchor" aria-label="anchor" href="#how-well-does-it-work"></a>
 </h2>
-<p>For plots, clustering and marker genes, <code><a href="reference/decant.html">decant()</a></code> and <code><a href="reference/RunDecant.html">RunDecant()</a></code> also remove ambient RNA from the count matrix. Corrected counts never exceed the observed ones.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/RunDecant.html">RunDecant</a></span><span class="op">(</span><span class="va">obj</span>, raw <span class="op">=</span> <span class="st">"sample/outs/raw_feature_bc_matrix"</span><span class="op">)</span>  <span class="co"># adds a "Decant" assay</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
-</colgroup>
-<thead><tr>
-<th>10x human/mouse mixtures never used in its design (mean of 2)</th>
-<th>Decant (default)</th>
-<th>DecontX</th>
-<th>SoupX</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>ambient RNA removed</td>
-<td><strong>0.891</strong></td>
-<td>0.655</td>
-<td>0.529</td>
-</tr>
-<tr>
-<td>native signal kept</td>
-<td>0.9918</td>
-<td>0.9920</td>
-<td>0.9931</td>
-</tr>
-</tbody>
-</table>
-<p>This gain is shown on species mixtures only. In brain and blood the default did no better than Decant’s simpler rule (<code>correction = "bayes_cell"</code>), and in the brain data above its contamination estimate was unstable. Full comparisons, including CellBender, scAR and AmbiDose: <a href="validation/BENCHMARK.html"><code>validation/BENCHMARK.md</code></a>, sections 1a to 1p.</p>
-<p><code><a href="reference/chirp.html">chirp()</a></code> makes ligand-receptor calls that discount ambient RNA. It is experimental and tested only in simulation.</p>
+<p>In real data nobody knows which DE genes are true, so we built a test where the answer is known:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Start with no difference.</strong> Take brain nuclei from nine control donors and split the donors into two groups.</li>
+<li>
+<strong>Add real changes.</strong> For each cell type, halve the counts of 200 genes, each in one of the two groups.</li>
+<li>
+<strong>Add contamination.</strong> Give every nucleus in one group about 15% extra RNA, drawn from its own donor’s empty droplets.</li>
+<li>
+<strong>Run every method</strong> at a 5% false discovery rate, on 24 different splits of the donors, and average.</li>
+</ol>
+<p>A perfect method would report the 200 changed genes and nothing else. Any other gene it reports is false.</p>
+<div class="float">
+<img src="reference/figures/planted_ambient.png" alt="Bar chart of real and false genes reported by each method in astrocytes, oligodendrocytes and microglia"><div class="figcaption">Bar chart of real and false genes reported by each method in astrocytes, oligodendrocytes and microglia</div>
+</div>
+<p><strong>How to read it.</strong> Long blue and short orange is good. In astrocytes, ignoring ambient RNA gives 51 real genes buried among 146 false ones. SoupX removes the false genes but also loses half of the real ones. <code>ambient_de</code> keeps the 51 and reports 4 false.</p>
+<p><strong>Why does no method find all 200?</strong> A two-fold change is hard to detect with four or five donors per group. The bottom row shows this: even with no RNA added, edgeR finds only 28 in astrocytes. <code>ambient_de</code> can beat that row because the nuclei already carried some ambient RNA, which it also models, and because it gives less weight to outlying samples.</p>
+<p><strong>What the test shows</strong></p>
+<ul>
+<li>
+<strong>Astrocytes and oligodendrocytes:</strong> <code>ambient_de</code> found the most real genes of the methods that kept false ones low. Its lead over DecontX in oligodendrocytes is small.</li>
+<li>
+<strong>Microglia, chosen beforehand as the main test: a tie with SoupX.</strong> With 34 to 121 nuclei per donor, no method could find the real changes.</li>
+<li>
+<strong>Do not test counts corrected by <code><a href="reference/decant.html">decant()</a></code>.</strong> They gave many false genes. Give <code><a href="reference/ambient_de.html">ambient_de()</a></code> the raw counts.</li>
+</ul>
+<p><strong>What it does not show.</strong> We added the contamination ourselves, in one tissue. In two real comparisons (pancreas, brain regions) edgeR reported no ambient-driven genes, so there was nothing to remove. In simulated data, DecontX followed by edgeR did about as well as <code>ambient_de</code>. CellBender was not run.</p>
+<p>The methods, other doses, spread between splits and every other benchmark are in <a href="validation/BENCHMARK.html"><code>validation/BENCHMARK.md</code></a> (this test: section 3f).</p>
+</div>
+<div class="section level2">
+<h2 id="correcting-counts">Correcting counts<a class="anchor" aria-label="anchor" href="#correcting-counts"></a>
+</h2>
+<p>For plots and clustering, <code><a href="reference/RunDecant.html">RunDecant()</a></code> removes ambient RNA from the count matrix and never adds counts. In mixtures of human and mouse cells, where RNA from the other species must be ambient, it removed 89% of it (DecontX 66%, SoupX 53%), and all three kept about 99% of the cells’ own signal. That advantage has not carried over to brain or blood.</p>
 </div>
 <div class="section level2">
 <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
 </h2>
-<p><strong>Differential expression</strong></p>
 <ul>
-<li>
-<strong>No natural case yet.</strong> Two real-data tests (type 1 diabetes pancreas, brain regions) could not show a gain, because standard edgeR found no ambient-driven hits to remove. Report <code>ambient_de</code> hits next to a standard pseudobulk test.</li>
-<li>
-<strong>Small cell types.</strong> With 34 to 121 nuclei per donor, no method had power, and 7 to 9% of <code>ambient_de</code>’s calls were false at a nominal 5%.</li>
-<li>
-<strong>Slightly liberal.</strong> With shuffled labels on three datasets it reported a hit in 20 of 168 tests, never more than 9 genes; standard edgeR in 8.</li>
-<li>
-<strong>Cell types that resemble the soup</strong> cannot measure their own ambient fraction. <code><a href="reference/ambient_de.html">ambient_de()</a></code> then borrows it from the other samples and warns. If most samples are flagged, do not trust the result.</li>
-<li>Rerun any results from versions before mid-November 2026, which were not calibrated on real data.</li>
-</ul>
-<p><strong>Corrected counts</strong></p>
-<ul>
-<li>In kidney, the one tissue with a per-cell truth, the contamination estimate was 89% too high at the median. Supply <code>rho</code> yourself if you have it.</li>
-<li>With a single cell type, contamination cannot be estimated from expression. Decant warns and asks for <code>rho</code>.</li>
-<li>Empty droplets that over-represent genes the cells also express are not detected, and make the estimate too low.</li>
-<li>Memory: about 9.5 GB for 11,000 cells and 1.9 million empty droplets.</li>
+<li>Report <code>ambient_de</code> results next to a standard pseudobulk test. The output has both (<code>FDR</code> and <code>naive_FDR</code>).</li>
+<li>It is slightly liberal. With group labels shuffled, so that nothing is real, it reported at least one gene in 20 of 168 tests; edgeR did in 8.</li>
+<li>If a cell type looks like the ambient RNA itself, its contamination cannot be measured. Decant warns and borrows the value from the other samples.</li>
+<li>Contamination estimates can be wrong. In kidney the typical estimate was 89% too high.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
+<h2 id="changed-in-december-2026">Changed in December 2026<a class="anchor" aria-label="anchor" href="#changed-in-december-2026"></a>
 </h2>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<tbody>
-<tr>
-<td><a href="https://decant.readthedocs.io/en/latest/" class="external-link">User guide</a></td>
-<td>Installation to troubleshooting; also on the <a href="https://github.com/kroy3/Decant/wiki" class="external-link">wiki</a>
-</td>
-</tr>
-<tr>
-<td><a href="https://decant.readthedocs.io/en/latest/guide/09-Differential-Expression/" class="external-link">Differential Expression</a></td>
-<td>
-<code><a href="reference/ambient_de.html">ambient_de()</a></code> and <code><a href="reference/DecantDE.html">DecantDE()</a></code> step by step</td>
-</tr>
-<tr>
-<td><a href="validation/BENCHMARK.html"><code>validation/BENCHMARK.md</code></a></td>
-<td>Every benchmark, including those that went against Decant</td>
-</tr>
-<tr>
-<td><a href="validation/preregistration"><code>validation/preregistration/</code></a></td>
-<td>Test protocols, written before the results</td>
-</tr>
-<tr>
-<td><a href="NEWS.html"><code>NEWS.md</code></a></td>
-<td>All changes</td>
-</tr>
-</tbody>
-</table>
+<ul>
+<li>Decant now focuses on DE. Splice-aware correction, soup pooling, genotype-based estimates and the lysis diagnostic moved to <a href="parked"><code>parked/</code></a>.</li>
+<li>
+<strong>Breaking:</strong> <code><a href="reference/decant.html">decant()</a></code> no longer takes <code>obs_unspliced</code>, <code>obs_spliced</code>, <code>empties_unspliced</code>, <code>empties_spliced</code>, <code>allelic</code> or <code>basis</code>.</li>
+</ul>
+<p>Everything else is in <a href="NEWS.html"><code>NEWS.md</code></a>.</p>
 </div>
 <div class="section level2">
-<h2 id="development">Development<a class="anchor" aria-label="anchor" href="#development"></a>
+<h2 id="more">More<a class="anchor" aria-label="anchor" href="#more"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">test</span>()                              <span class="co"># unit tests</span></span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>Rscript scripts<span class="sc">/</span>run_falsification_gates.R     <span class="co"># falsification gates (also run in CI)</span></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>Rscript scripts<span class="sc">/</span>check_user_guide.R            <span class="co"># run every example in the user guide</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>Rscript scripts<span class="sc">/</span>build_user_guide.R            <span class="co"># copy wiki/ into the website articles</span></span></code></pre></div>
-<p>A default changes only if it passes a test against known truth, decided beforehand. The wiki and Read the Docs are built from <code>wiki/</code> and <code>rtd/</code> on <code>main</code>.</p>
-<p>Bug reports and pull requests are welcome: see the <a href="CONTRIBUTING.html">contributing guide</a>.</p>
-</div>
-<div class="section level2">
-<h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
-</h2>
-<p>MIT.</p>
+<p><a href="https://decant.readthedocs.io/en/latest/" class="external-link">User guide</a> | <a href="validation/BENCHMARK.html">Benchmarks</a> | <a href="validation/preregistration">Test protocols, written before the results</a> | <a href="CONTRIBUTING.html">Contributing</a> | MIT license</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

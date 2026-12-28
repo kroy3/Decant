@@ -75,7 +75,7 @@
 <ul><li>Keep each one to a single change, and say why it’s needed.</li>
 <li>Add tests in <code>tests/testthat/</code> for new behavior.</li>
 <li>Function documentation is written as roxygen comments in <code>R/</code>. Run <code>devtools::document()</code> rather than editing <code>man/</code>.</li>
-<li>Edit the user guide in <code>wiki/</code>, then run <code>Rscript scripts/build_user_guide.R</code>.</li>
+<li>Edit the user guide in <code>wiki/</code>, then run <code>Rscript scripts/build_user_guide.R</code>. <code>Rscript scripts/check_user_guide.R</code> runs every example in it.</li>
 <li>Note changes users will see in <code>NEWS.md</code>.</li>
 <li>Run <code>devtools::check()</code> and <code>Rscript scripts/run_falsification_gates.R</code>. Both kinds of check run on the pull request.</li>
 </ul></div>
