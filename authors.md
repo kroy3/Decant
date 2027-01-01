@@ -10,14 +10,14 @@
 Source:
 [`inst/CITATION`](https://github.com/kroy3/Decant/blob/main/inst/CITATION)
 
-Roy K (2026). *Decant: Benchmark-First Toolkit for Ambient RNA
+Roy K (2027). *Decant: Benchmark-First Toolkit for Ambient RNA
 Decontamination Research*. R package version 0.4.0,
 <https://github.com/kroy3/Decant>.
 
     @Manual{,
       title = {Decant: Benchmark-First Toolkit for Ambient RNA Decontamination Research},
       author = {Kushal Raj Roy},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.4.0},
       url = {https://github.com/kroy3/Decant},
     }
