@@ -261,6 +261,12 @@ empty droplets and calls <code><a href="../reference/ambient_de.html">ambient_de
 <code>sample_col</code> names the sample of each cell;
 <code>formula</code> is the sample-level design. Every variable in
 <code>formula</code> must be constant within a sample.</li>
+<li>The first level of a factor is the reference, so set it before the
+test:
+<code>obj$diagnosis &lt;- relevel(factor(obj$diagnosis), ref = "control")</code>.
+Text is ordered alphabetically. Numbers such as age are used as numbers;
+write <code>~ factor(batch) + diagnosis</code> if batches are coded 1,
+2, 3.</li>
 <li>
 <code>raw</code> is a named list with one raw matrix or Cell Ranger
 path per sample.</li>

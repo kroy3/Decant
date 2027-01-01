@@ -270,6 +270,21 @@ protocol.</li>
 matrix</td>
 </tr>
 <tr class="even">
+<td><code>`empties` has the same genes as `obs_total` in a different order</code></td>
+<td>The rows were reordered, so each gene would be compared with another
+gene’s soup</td>
+<td>Reorder them: <code>empties[rownames(obs_total), ]</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>`empties` and `obs_total` have different gene names</code></td>
+<td>The two come from different references, or one uses gene symbols and
+the other Ensembl IDs</td>
+<td>Create both with <code><a href="../reference/split_droplets.html">split_droplets()</a></code> from the same raw
+matrix. If the rows are the same genes, give both the same row
+names</td>
+</tr>
+<tr class="even">
 <td><code>length(clusters) must equal ncol(obs_total)</code></td>
 <td>The cluster vector does not match the cells</td>
 <td>Use one label per cell, in column order</td>

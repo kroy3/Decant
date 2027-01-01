@@ -34,7 +34,9 @@ decant(
   [`read_10x_streaming()`](https://kroy3.github.io/Decant/reference/read_10x_streaming.md),
   which never loads the empties. See
   [`split_droplets()`](https://kroy3.github.io/Decant/reference/split_droplets.md)
-  to obtain matrices from a raw 10x matrix.
+  to obtain matrices from a raw 10x matrix. The genes must be those of
+  `obs_total` in the same order; if both have gene names, a mismatch is
+  an error.
 
 - sample_of:
 

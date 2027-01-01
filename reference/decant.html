@@ -88,7 +88,9 @@ such matrices, one per sample; each sample's cells are then corrected with
 that sample's own soup.
 Each may instead be a <code><a href="soup_summary.html">soup_summary()</a></code> (O(genes) statistics of the empty
 droplets), e.g. from <code><a href="read_10x_streaming.html">read_10x_streaming()</a></code>, which never loads the
-empties. See <code><a href="split_droplets.html">split_droplets()</a></code> to obtain matrices from a raw 10x matrix.</p></dd>
+empties. See <code><a href="split_droplets.html">split_droplets()</a></code> to obtain matrices from a raw 10x matrix.
+The genes must be those of <code>obs_total</code> in the same order; if both have
+gene names, a mismatch is an error.</p></dd>
 
 
 <dt id="arg-sample-of">sample_of<a class="anchor" aria-label="anchor" href="#arg-sample-of"></a></dt>

@@ -44,7 +44,10 @@ DecantDE(
 
   sample-level design, e.g. `~ condition` or `~ batch + condition`.
   Every variable must be a meta.data column that is constant within each
-  sample.
+  sample. Factors keep their level order, so the first level is the
+  reference; text is ordered alphabetically; numeric columns are used as
+  numbers, so write `~ factor(batch) + condition` when a batch is coded
+  1, 2, 3.
 
 - raw:
 

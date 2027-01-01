@@ -2,6 +2,30 @@
 
 ## Decant (development version)
 
+- **[`DecantDE()`](https://kroy3.github.io/Decant/reference/DecantDE.md)
+  builds the design from the variables as you gave them
+  ([\#54](https://github.com/kroy3/Decant/issues/54)).** It used to turn
+  every variable in `formula` into text and back into a factor.
+  **Results can change:**
+
+  - Factors now keep their level order. Before, the alphabetically first
+    level was always the reference, so `logFC` had the opposite sign for
+    a two-level factor whose reference comes second in the alphabet.
+    Check earlier results from such factors:
+    `colnames(attr(res, "design"))` shows which level was tested.
+  - Numeric variables are now used as numbers. Before, each distinct
+    value was its own category, which rejected valid designs or fitted a
+    different model. For batches coded 1, 2, 3 use
+    `~ factor(batch) + condition`.
+
+- **[`decant()`](https://kroy3.github.io/Decant/reference/decant.md)
+  stops when the genes of the cells and the empty droplets don’t match
+  ([\#53](https://github.com/kroy3/Decant/issues/53)).** Only their
+  number was checked, so a different gene order gave a contamination
+  estimate near zero and only a misleading warning about debris. If both
+  inputs have gene names, they must now be the same and in the same
+  order. Inputs without names work as before.
+
 - **Decant now concentrates on contamination-aware differential
   expression.** Four modules moved to `parked/` and are no longer
   exported: splice-aware correction, hierarchical soup pooling,
