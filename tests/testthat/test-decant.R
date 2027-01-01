@@ -47,3 +47,32 @@ test_that("bad inputs fail loudly", {
   expect_error(decant(sim$observed, sim$empty, rho = 2), "rho")
   expect_error(decant(sim$observed, sim$empty, clusters = 1:3), "clusters")
 })
+
+test_that("decant() stops when the genes of cells and empties do not line up (#53)", {
+  sim <- small_sim()
+  o <- sim$observed; e <- sim$empty; cl <- sim$labels
+  rownames(o) <- rownames(e) <- paste0("g", seq_len(nrow(o)))
+  rev_e <- e[rev(seq_len(nrow(e))), ]
+  other <- e; rownames(other)[3] <- "zz"
+  ok <- decant(o, e, clusters = cl)
+
+  ## same genes, different order: matrix, sparse matrix and soup summary
+  expect_error(decant(o, rev_e, clusters = cl), "different order.*row 1 is 'g1'.*'g300'")
+  expect_error(decant(o, as_sparse(rev_e), clusters = cl), "different order")
+  expect_error(decant(o, soup_summary(rev_e), clusters = cl), "different order")
+  expect_error(decant(o, rev_e, clusters = cl, rho = 0.1), "different order")
+  ## different genes
+  expect_error(decant(o, other, clusters = cl), "different gene names.*row 3 is 'g3'.*'zz'")
+  ## one bad sample in a list is named
+  s <- rep(c("A", "B"), length.out = ncol(o))
+  expect_error(decant(o, list(A = e, B = rev_e), sample_of = s, clusters = cl), "sample 'B'.*different order")
+  expect_error(decant(o, list(e, soup_summary(other)), sample_of = match(s, c("A", "B")), clusters = cl),
+               "sample '2'.*different gene names")
+
+  ## following the message's advice gives the right answer
+  expect_equal(decant(o, rev_e[rownames(o), ], clusters = cl)$rho, ok$rho)
+  ## without names on either side there is nothing to compare
+  expect_equal(decant(unname(o), rev_e[rownames(o), ], clusters = cl)$rho, ok$rho)
+  expect_equal(decant(o, unname(e), clusters = cl)$rho, ok$rho)
+  expect_equal(decant(o, soup_summary(unname(e)), clusters = cl)$rho, ok$rho)
+})

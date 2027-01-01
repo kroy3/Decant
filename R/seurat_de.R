@@ -15,7 +15,10 @@
 #' @param sample_col meta.data column naming each cell's sample.
 #' @param formula sample-level design, e.g. `~ condition` or
 #'   `~ batch + condition`. Every variable must be a meta.data column that is
-#'   constant within each sample.
+#'   constant within each sample. Factors keep their level order, so the first
+#'   level is the reference; text is ordered alphabetically; numeric columns
+#'   are used as numbers, so write `~ factor(batch) + condition` when a batch
+#'   is coded 1, 2, 3.
 #' @param raw named list, one entry per sample (names = values of
 #'   `sample_col`), of raw droplet matrices or Cell Ranger
 #'   `raw_feature_bc_matrix` paths. Or supply `empties` instead.
@@ -77,7 +80,7 @@ DecantDE <- function(object, cell_type, sample_col, formula, raw = NULL, empties
     bad <- names(vals)[lengths(vals) != 1]
     if (length(bad)) stop("'", v, "' is not constant within sample(s): ",
                           paste(utils::head(bad, 3), collapse = ", "), call. = FALSE)
-    unlist(vals)[use]
+    .design_column(md[[v]][match(use, samp)])
   })
   sdat <- as.data.frame(stats::setNames(sdat, vars), stringsAsFactors = TRUE)
   rownames(sdat) <- use
@@ -107,4 +110,16 @@ DecantDE <- function(object, cell_type, sample_col, formula, raw = NULL, empties
   attr(res, "design") <- design
   attr(res, "cell_type") <- cell_type
   res
+}
+
+## One design variable, one value per sample, as model.matrix() should see it.
+## Factors keep the user's level order (the first level is the reference) minus
+## the levels no remaining sample uses. An ordered factor becomes a plain one:
+## its default polynomial contrasts would make logFC something other than the
+## log2 fold change between two levels. Numbers stay numbers. Anything else
+## (text, logical) becomes a factor with alphabetical levels.
+.design_column <- function(x) {
+  if (is.factor(x)) return(factor(as.character(x), levels = levels(droplevels(x))))
+  if (is.numeric(x)) return(as.numeric(x))
+  factor(as.character(x))
 }

@@ -29,7 +29,10 @@ samples.}
 
 \item{formula}{sample-level design, e.g. \code{~ condition} or
 \code{~ batch + condition}. Every variable must be a meta.data column that is
-constant within each sample.}
+constant within each sample. Factors keep their level order, so the first
+level is the reference; text is ordered alphabetically; numeric columns
+are used as numbers, so write \code{~ factor(batch) + condition} when a batch
+is coded 1, 2, 3.}
 
 \item{raw}{named list, one entry per sample (names = values of
 \code{sample_col}), of raw droplet matrices or Cell Ranger
