@@ -24,7 +24,9 @@ such matrices, one per sample; each sample's cells are then corrected with
 that sample's own soup.
 Each may instead be a \code{\link[=soup_summary]{soup_summary()}} (O(genes) statistics of the empty
 droplets), e.g. from \code{\link[=read_10x_streaming]{read_10x_streaming()}}, which never loads the
-empties. See \code{\link[=split_droplets]{split_droplets()}} to obtain matrices from a raw 10x matrix.}
+empties. See \code{\link[=split_droplets]{split_droplets()}} to obtain matrices from a raw 10x matrix.
+The genes must be those of \code{obs_total} in the same order; if both have
+gene names, a mismatch is an error.}
 
 \item{sample_of}{length-cells sample index (required if empties is a list).}
 

@@ -127,6 +127,8 @@ res <- decant(cells, empties, clusters = clusters, rho = 0.02)
 | Message | Cause | Fix |
 |---|---|---|
 | `empties needs nrow(obs_total) genes` | Cells and empty droplets have different genes | Create both with `split_droplets()` from the same raw matrix |
+| `` `empties` has the same genes as `obs_total` in a different order `` | The rows were reordered, so each gene would be compared with another gene's soup | Reorder them: `empties[rownames(obs_total), ]` |
+| `` `empties` and `obs_total` have different gene names `` | The two come from different references, or one uses gene symbols and the other Ensembl IDs | Create both with `split_droplets()` from the same raw matrix. If the rows are the same genes, give both the same row names |
 | `length(clusters) must equal ncol(obs_total)` | The cluster vector does not match the cells | Use one label per cell, in column order |
 | `` `sample_of` is required when `empties` is a list `` | Several soups but no sample assignment | Pass `sample_of` ([Chapter 8](08-Multi-Sample-Experiments.html)) |
 | `need at least 2 cells` | Too few cells | Check the cell filtering |

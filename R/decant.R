@@ -17,6 +17,8 @@
 #'   Each may instead be a [soup_summary()] (O(genes) statistics of the empty
 #'   droplets), e.g. from [read_10x_streaming()], which never loads the
 #'   empties. See [split_droplets()] to obtain matrices from a raw 10x matrix.
+#'   The genes must be those of `obs_total` in the same order; if both have
+#'   gene names, a mismatch is an error.
 #' @param sample_of length-cells sample index (required if empties is a list).
 #' @param clusters optional length-cells cluster labels (e.g. from Seurat/SCE).
 #'   Used by the rho estimator. If NULL, k-means with `k` clusters is run.
@@ -80,6 +82,7 @@ decant <- function(obs_total, empties, sample_of = NULL, clusters = NULL, k = 8,
     soup_umis <- .soup_umis(empties)
     sample_idx <- rep(1L, N)
   }
+  .check_same_genes(rownames(obs_total), if (multi) empties else list(empties))
   rownames(soup_by_sample) <- rownames(obs_total)
 
   ## ---- clusters (needed by the rho estimator and bayes correction) ----
@@ -181,6 +184,28 @@ decant <- function(obs_total, empties, sample_of = NULL, clusters = NULL, k = 8,
   class(out) <- "decant"
   if (verbose) print(out)
   out
+}
+
+## Genes are matched by position, so a different order silently compares every
+## gene with another gene's ambient level. Stop when both sides carry names and
+## they are not identical; without names there is nothing to compare.
+.check_same_genes <- function(genes, empties) {
+  if (is.null(genes)) return(invisible(TRUE))
+  for (s in seq_along(empties)) {
+    g <- .soup_genes(empties[[s]])
+    if (is.null(g) || identical(as.character(g), as.character(genes))) next
+    where <- if (length(empties) == 1L) "`empties`" else
+      paste0("`empties` for sample '", if (is.null(names(empties))) s else names(empties)[s], "'")
+    i <- which((g != genes) %in% TRUE | is.na(g) != is.na(genes))[1]
+    at <- paste0("row ", i, " is '", genes[i], "' in `obs_total` but '", g[i], "' in the empties")
+    if (identical(sort(as.character(g)), sort(as.character(genes))))
+      stop(where, " has the same genes as `obs_total` in a different order (", at,
+           "). Reorder it first, e.g. empties[rownames(obs_total), ].", call. = FALSE)
+    stop(where, " and `obs_total` have different gene names (", at, "). Build both from the same ",
+         "raw matrix, e.g. with split_droplets(). If the rows are the same genes under other ",
+         "names, give both the same row names.", call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 ## identifiability columns of the rho diagnostics (Objective C)

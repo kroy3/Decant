@@ -119,3 +119,45 @@ test_that("DecantDE runs end to end from a Seurat object and flags leakage", {
   expect_error(DecantDE(obj, "R", "donor", ~ bad, raw = raw, celltype_col = "type"),
                "not constant")
 })
+
+test_that("DecantDE builds the design from the variables as given (#54)", {
+  skip_if_not_installed("edgeR")
+  st <- simulate_ambient_study(seed = 4, G = 500, n_cells = 400, n_per = 4)
+  rownames(st$X) <- paste0("g", seq_len(nrow(st$X)))
+  colnames(st$X) <- paste0("c", seq_len(ncol(st$X)))
+  emp <- lapply(st$empties, function(e) { rownames(e) <- rownames(st$X); e })
+  names(emp) <- donors <- paste0("d", seq_along(emp))
+  obj <- suppressWarnings(CreateSeuratObject(methods::as(st$X, "CsparseMatrix")))
+  cond <- as.character(st$cond)                            # "ctrl" x 4, "dis" x 4
+  per_sample <- data.frame(
+    text = cond,
+    ctrl_ref = factor(cond, levels = c("ctrl", "dis")),
+    dis_ref = factor(cond, levels = c("dis", "unused", "ctrl")),
+    ordered = factor(cond, levels = c("dis", "ctrl"), ordered = TRUE),
+    age = c(41, 58, 63, 70, 44, 52, 66, 79), row.names = donors)
+  obj$donor <- donors[st$sample]; obj$type <- st$label
+  for (v in names(per_sample)) obj[[v]] <- per_sample[[v]][st$sample]
+  run <- function(f, ...) DecantDE(obj, "R", "donor", f, empties = emp, celltype_col = "type", ...)
+  design <- function(r) { d <- attr(r, "design"); attr(d, "assign") <- attr(d, "contrasts") <- NULL; d }
+  expected <- function(f, d = per_sample) {
+    d <- stats::model.matrix(f, d); attr(d, "assign") <- attr(d, "contrasts") <- NULL; d }
+
+  ## the first level is the reference, and swapping it flips the sign only
+  a <- run(~ ctrl_ref); b <- run(~ dis_ref)
+  expect_equal(design(a), expected(~ ctrl_ref))
+  expect_equal(design(b), expected(~ dis_ref, droplevels(per_sample)))
+  expect_equal(colnames(design(b))[2], "dis_refctrl")
+  b <- b[match(a$gene, b$gene), ]
+  expect_equal(b$logFC, -a$logFC, tolerance = 1e-5)
+  expect_equal(b$PValue, a$PValue, tolerance = 1e-5)
+
+  ## numbers stay numbers, next to a factor and on their own
+  expect_equal(design(run(~ age + ctrl_ref)), expected(~ age + ctrl_ref))
+  expect_equal(colnames(design(run(~ age))), c("(Intercept)", "age"))
+
+  ## text is unchanged (alphabetical); an ordered factor gives a plain log2
+  ## fold change between its levels, not a polynomial contrast
+  expect_equal(design(run(~ text)), expected(~ text))
+  expect_equal(colnames(design(run(~ ordered)))[2], "orderedctrl")
+  expect_equal(unname(design(run(~ ordered))), unname(design(run(~ dis_ref))))
+})

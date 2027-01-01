@@ -128,6 +128,10 @@ subset(res, ambient_driven)
 - `sample_col` names the sample of each cell; `formula` is the
   sample-level design. Every variable in `formula` must be constant within
   a sample.
+- The first level of a factor is the reference, so set it before the test:
+  `obj$diagnosis <- relevel(factor(obj$diagnosis), ref = "control")`. Text is
+  ordered alphabetically. Numbers such as age are used as numbers; write
+  `~ factor(batch) + diagnosis` if batches are coded 1, 2, 3.
 - `raw` is a named list with one raw matrix or Cell Ranger path per sample.
 
 ## 9.5 Useful options

@@ -47,6 +47,7 @@ print.decant_soup <- function(x, ...) {
 ## empty-droplet input: a matrix, or a decant_soup summary
 .is_soup <- function(x) inherits(x, "decant_soup")
 .soup_nrow <- function(x) if (.is_soup(x)) length(x$gene_sums) else nrow(x)
+.soup_genes <- function(x) if (.is_soup(x)) x$genes else rownames(x)
 .soup_gene_sums <- function(x) if (.is_soup(x)) x$gene_sums else .row_sums(.as_counts(x, "empties"))
 .soup_umis <- function(x) if (.is_soup(x)) x$total_umis else sum(.col_sums(x))
 
