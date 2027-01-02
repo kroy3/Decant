@@ -76,3 +76,76 @@ test_that("read_10x_streaming does not depend on the entry order of the file", {
   expect_equal(as.matrix(st$cells), as.matrix(ref$cells), tolerance = 0)
   expect_equal(st$soup$gene_sums, soup_summary(ref$empties)$gene_sums)
 })
+
+## This tiny fixture deliberately has fewer than 100 empty droplets.
+test_that("read_10x_streaming accepts legacy two-column genes.tsv", {
+  with_10x_fixture(function(d, raw) {
+    expect_warning(st <- read_10x_streaming(d, cells = "BC1"),
+                   "only 1 empty droplets")
+    expect_equal(st$cells, raw[, "BC1", drop = FALSE])
+    expect_equal(st$soup, soup_summary(raw[, "BC2", drop = FALSE]))
+    expect_equal(st$summary, c(n_cells = 1, n_empties = 1, n_dropped = 0, soup_umis = 4))
+  }, legacy = TRUE)
+})
+
+test_that("read_10x_streaming reports missing input files", {
+  with_10x_fixture(function(d, raw) {
+    unlink(file.path(d, "features.tsv"))
+    expect_error(read_10x_streaming(d, cells = "BC1"),
+                 "none of features\\.tsv/genes\\.tsv found")
+  })
+})
+
+test_that("read_10x_streaming rejects mismatched barcode counts", {
+  with_10x_fixture(function(d, raw) {
+    writeLines("BC1", file.path(d, "barcodes.tsv"))
+    expect_error(read_10x_streaming(d, cells = "BC1"), "matrix dimensions do not match")
+  })
+})
+
+test_that("read_10x_streaming rejects mismatched feature counts", {
+  with_10x_fixture(function(d, raw) {
+    f <- file.path(d, "features.tsv")
+    writeLines(readLines(f)[-3], f)
+    expect_error(read_10x_streaming(d, cells = "BC1"), "matrix dimensions do not match")
+  })
+})
+
+test_that("read_10x_streaming filters only the requested feature type", {
+  with_10x_fixture(function(d, raw) {
+    expect_warning(st <- read_10x_streaming(d, cells = "BC1",
+                                          feature_type = "Antibody Capture"),
+                   "only 1 empty droplets")
+    expect_equal(st$cells, raw[2, "BC1", drop = FALSE])
+    expect_equal(st$soup, soup_summary(raw[2, "BC2", drop = FALSE]))
+    expect_equal(st$summary, c(n_cells = 1, n_empties = 1, n_dropped = 0, soup_umis = 4))
+
+    expect_warning(st <- read_10x_streaming(d, cells = "BC1", feature_type = NULL),
+                   "only 1 empty droplets")
+    expect_equal(st$cells, raw[, "BC1", drop = FALSE])
+    expect_equal(st$soup, soup_summary(raw[, "BC2", drop = FALSE]))
+    expect_equal(st$summary, c(n_cells = 1, n_empties = 1, n_dropped = 0, soup_umis = 4))
+  })
+})
+
+test_that("read_10x_streaming makes repeated gene symbols unique", {
+  with_10x_fixture(function(d, raw) {
+    rownames(raw) <- c("shared", "marker", "shared.1")
+    expect_warning(st <- read_10x_streaming(d, cells = "BC1",
+                                          gene_column = 2, feature_type = NULL),
+                   "only 1 empty droplets")
+    expect_equal(st$cells, raw[, "BC1", drop = FALSE])
+    expect_equal(st$soup, soup_summary(raw[, "BC2", drop = FALSE]))
+    expect_warning(st <- read_10x_streaming(d, cells = "BC1", gene_column = 2),
+                   "only 0 empty droplets")
+    expect_equal(st$cells, raw[c(1, 3), "BC1", drop = FALSE])
+    expect_equal(st$soup$genes, c("shared", "shared.1"))
+  })
+})
+
+test_that("read_10x_streaming rejects unknown cell barcodes", {
+  with_10x_fixture(function(d, raw) {
+    expect_error(read_10x_streaming(d, cells = c("BC1", "unknown")),
+                 "cell barcodes not found")
+  })
+})
