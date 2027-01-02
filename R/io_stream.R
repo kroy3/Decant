@@ -116,7 +116,7 @@ read_10x_streaming <- function(dir, cells = NULL, cell_min_umi = 500, empty_umi_
   }
   mtx <- pick("matrix.mtx")
   feats <- utils::read.delim(pick(c("features.tsv", "genes.tsv")), header = FALSE,
-                             stringsAsFactors = FALSE)
+                             colClasses = "character", quote = "", na.strings = NULL)
   ## barcodes: raw matrices have millions; keep only a count, the cells'
   ## names and (without `cells`) nothing else, reading them in chunks
   bc_file <- pick("barcodes.tsv")

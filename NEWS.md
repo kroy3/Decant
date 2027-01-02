@@ -1,5 +1,10 @@
 # Decant (development version)
 
+* Both 10x readers keep feature IDs, symbols and barcodes as written (#48).
+  Names such as `0101` and `NA` remain text, and embedded double quotes no
+  longer join lines. Repeated feature names are still made unique before
+  filtering by type.
+
 * **`DecantDE()` builds the design from the variables as you gave them (#54).**
   It used to turn every variable in `formula` into text and back into a factor.
   **Results can change:**

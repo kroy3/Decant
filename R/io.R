@@ -23,9 +23,9 @@ read_10x_counts <- function(dir, gene_column = 1, feature_type = "Gene Expressio
   }
   mtx <- Matrix::readMM(pick("matrix.mtx"))
   feats <- utils::read.delim(pick(c("features.tsv", "genes.tsv")), header = FALSE,
-                             stringsAsFactors = FALSE)
+                             colClasses = "character", quote = "", na.strings = NULL)
   bcs <- utils::read.delim(pick("barcodes.tsv"), header = FALSE,
-                           stringsAsFactors = FALSE)[, 1]
+                           colClasses = "character", quote = "", na.strings = NULL)[, 1]
   if (nrow(mtx) != nrow(feats) || ncol(mtx) != length(bcs))
     stop("matrix dimensions do not match features/barcodes", call. = FALSE)
   mtx <- .as_counts(mtx)
